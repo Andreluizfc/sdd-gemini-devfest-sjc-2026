@@ -22,8 +22,8 @@ O tutorial completo, que cresce a cada PR, está em
 
 | Passo | Comando | O que acontece | PR |
 |---|---|---|---|
-| 0 | `specify init` | Prepara o projeto para usar o Spec Kit com o Gemini | [#1](../../pull/1) |
-| 1 | `/speckit.constitution` | Define os princípios do projeto | [#2](../../pull/2) |
+| 0 | `specify init` | Prepara o projeto para usar o Spec Kit com o Gemini | [#1](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/1) |
+| 1 | `/speckit.constitution` | Define os princípios do projeto | [#2](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/2) |
 | 2 | `/speckit.specify` | Escreve os requisitos (o quê e por quê) | _em breve_ |
 | 3 | `/speckit.clarify` | Tira as dúvidas da especificação | _em breve_ |
 | 4 | `/speckit.plan` | Decide como construir (stack, dados, API) | _em breve_ |
