@@ -20,9 +20,9 @@
 
 ## Fase 2: Base da Aplicação (Pré-requisitos Bloqueantes)
 
-- [ ] T004 Configurar conexão com o banco de dados PostgreSQL em app/database.py
-- [ ] T005 [P] Inicializar aplicação FastAPI e montar diretório de arquivos estáticos em app/main.py
-- [ ] T006 [P] Configurar fixtures do pytest e TestClient em app/tests/conftest.py
+- [X] T004 Configurar conexão com o banco de dados PostgreSQL em app/database.py
+- [X] T005 [P] Inicializar aplicação FastAPI e montar diretório de arquivos estáticos em app/main.py
+- [X] T006 [P] Configurar fixtures do pytest e TestClient em app/tests/conftest.py
 
 ---
 
