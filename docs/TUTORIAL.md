@@ -583,6 +583,11 @@ O `/speckit.plan` gera **vários arquivos**, cada um com um papel:
 | [`contracts/api-inscricoes.md`](../specs/001-devfest-registration/contracts/api-inscricoes.md) | Cada endpoint: método, caminho, corpo, respostas | O "acordo" entre a página e a API |
 | [`quickstart.md`](../specs/001-devfest-registration/quickstart.md) | Como subir e testar | Validação no final |
 
+> 🌿 **Atenção ao Git:** o script do `/speckit.plan` (`setup-plan.sh`) **criou e trocou para
+> uma branch** com o nome da feature (`001-devfest-registration`). O Spec Kit gosta de uma
+> branch por funcionalidade. Neste repositório usamos uma branch por *passo*, então
+> movemos os commits de volta. No seu projeto, confira com `git branch` depois do comando.
+
 Também atualizou o `GEMINI.md` para apontar para o plano — assim, em qualquer conversa
 futura, o Gemini sabe qual é a stack.
 
