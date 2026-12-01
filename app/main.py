@@ -33,7 +33,7 @@ def criar_inscricao(dados: InscricaoCreate, session: Session = Depends(get_sessi
     if existente:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Este e-mail já cadastrado para o evento."
+            detail="Este e-mail já está cadastrado para o evento."
         )
     
     # model_validate cria a instância do modelo de banco a partir dos dados validados
@@ -48,9 +48,9 @@ def criar_inscricao(dados: InscricaoCreate, session: Session = Depends(get_sessi
 def listar_inscricoes(session: Session = Depends(get_session)):
     """
     Retorna a lista de todos os participantes inscritos.
-    Utiliza SQLModel para buscar todos os registros da tabela 'Inscricao'.
+    Ordenado por ID para garantir consistência visual na interface.
     """
-    return session.exec(select(Inscricao)).all()
+    return session.exec(select(Inscricao).order_by(Inscricao.id)).all()
 
 @app.get("/api/inscricoes/{id}", response_model=Inscricao)
 def buscar_inscricao(id: int, session: Session = Depends(get_session)):

@@ -39,7 +39,7 @@ def test_criar_inscricao_email_duplicado(client):
     response = client.post("/api/inscricoes/", json=payload)
     
     assert response.status_code == status.HTTP_409_CONFLICT
-    assert "e-mail já cadastrado" in response.json()["detail"].lower()
+    assert "e-mail já está cadastrado" in response.json()["detail"].lower()
 
 def test_criar_inscricao_email_maiusculas_duplicado(client):
     """

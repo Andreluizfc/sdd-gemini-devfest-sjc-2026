@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DevFest SJC 2026 - Inscrição</title>
-    <!-- Importando fontes do Google conforme a Constituição -->
+    <!-- Importando fontes e ícones do Google conforme a Constituição -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
     <style>
         :root {
             --primary-color: #4285F4; /* Azul Google */
             --error-color: #DB4437;   /* Vermelho Google */
             --success-color: #0F9D58; /* Verde Google */
+            --warning-color: #FBBC05; /* Amarelo Google */
             --background-color: #F8F9FA;
         }
 
@@ -30,7 +32,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             width: 100%;
-            max-width: 400px;
+            max-width: 500px;
         }
 
         h1 {
@@ -38,6 +40,12 @@
             font-size: 1.5rem;
             margin-bottom: 1.5rem;
             text-align: center;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #202124;
+            margin-top: 0;
         }
 
         .form-group {
@@ -48,6 +56,7 @@
             display: block;
             margin-bottom: 0.5rem;
             font-weight: 500;
+            color: #3c4043;
         }
 
         input, select {
@@ -60,7 +69,10 @@
         }
 
         button {
-            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             padding: 0.75rem;
             background-color: var(--primary-color);
             color: white;
@@ -75,6 +87,18 @@
         button:hover {
             background-color: #3367D6;
         }
+
+        .btn-small {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+            width: auto;
+        }
+
+        .btn-edit { background-color: var(--warning-color); }
+        .btn-edit:hover { background-color: #f2a600; }
+        
+        .btn-delete { background-color: var(--error-color); }
+        .btn-delete:hover { background-color: #c53929; }
 
         #mensagem {
             position: fixed;
@@ -95,6 +119,23 @@
 
         .error { background-color: var(--error-color); color: white; }
         .success { background-color: var(--success-color); color: white; }
+
+        .inscrito-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inscrito-info strong { display: block; color: #202124; }
+        .inscrito-info span { color: #5f6368; font-size: 0.85rem; }
+
+        .inscrito-acoes { display: flex; gap: 8px; }
+        
+        .material-symbols-outlined {
+            font-size: 18px;
+        }
     </style>
 </head>
 <body>
@@ -123,7 +164,10 @@
                 </select>
             </div>
             
-            <button type="submit">Realizar Inscrição</button>
+            <button type="submit" id="submitBtn">
+                <span class="material-symbols-outlined">person_add</span>
+                <span id="btnText">Realizar Inscrição</span>
+            </button>
         </form>
 
         <div id="mensagem"></div>
@@ -131,23 +175,26 @@
         <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #dadce0;">
 
         <h2>Inscritos Confirmados</h2>
-        <div id="listaInscritos" style="margin-top: 1rem;">
-            <!-- A lista será preenchida dinamicamente pelo JavaScript -->
+        <div id="listaInscritos">
             Carregando inscritos...
         </div>
     </div>
 
     <script>
+        /**
+         * Princípio I e V: JavaScript simples e didático.
+         * Evitamos innerHTML para dados do usuário para prevenir XSS.
+         */
         const form = document.getElementById('inscricaoForm');
         const mensagemDiv = document.getElementById('mensagem');
         const listaDiv = document.getElementById('listaInscritos');
-        const submitBtn = form.querySelector('button');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIcon = submitBtn.querySelector('.material-symbols-outlined');
         
-        // Estado para controlar se estamos editando
         let idEditando = null;
         let timeoutMensagem = null;
 
-        // Carrega a lista inicial ao abrir a página
         window.addEventListener('load', carregarInscritos);
 
         async function carregarInscritos() {
@@ -155,47 +202,79 @@
                 const response = await fetch('/api/inscricoes/');
                 const data = await response.json();
 
+                listaDiv.innerHTML = ''; // Limpa o carregando
+
                 if (data.length === 0) {
                     listaDiv.innerHTML = '<p style="text-align: center; color: #666;">Ninguém inscrito ainda.</p>';
                     return;
                 }
 
-                // Renderiza cada inscrição com botões de ação
-                listaDiv.innerHTML = data.map(inscrito => `
-                    <div style="padding: 0.75rem; border-bottom: 1px solid #eee; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <strong>${inscrito.nome}</strong><br>
-                            <span style="color: #666;">${inscrito.email} - Trilha: ${inscrito.trilha}</span>
-                        </div>
-                        <div>
-                            <button onclick="prepararEdicao(${inscrito.id}, '${inscrito.nome}', '${inscrito.email}', '${inscrito.trilha}')" style="padding: 0.25rem 0.5rem; width: auto; background: #FBBC05; margin-right: 0.25rem; font-size: 0.7rem;">Editar</button>
-                            <button onclick="excluirInscricao(${inscrito.id})" style="padding: 0.25rem 0.5rem; width: auto; background: var(--error-color); font-size: 0.7rem;">Excluir</button>
-                        </div>
-                    </div>
-                `).join('');
+                // Princípio V: Construção segura da lista usando manipulação de DOM
+                data.forEach(inscrito => {
+                    const item = document.createElement('div');
+                    item.className = 'inscrito-item';
+
+                    const info = document.createElement('div');
+                    info.className = 'inscrito-info';
+                    
+                    const nome = document.createElement('strong');
+                    nome.textContent = inscrito.nome;
+                    
+                    const detalhes = document.createElement('span');
+                    detalhes.textContent = `${inscrito.email} - Trilha: ${inscrito.trilha}`;
+                    
+                    info.appendChild(nome);
+                    info.appendChild(detalhes);
+
+                    const acoes = document.createElement('div');
+                    acoes.className = 'inscrito-acoes';
+
+                    // Botão Editar com ícone do Material Symbols
+                    const btnEdit = document.createElement('button');
+                    btnEdit.className = 'btn-small btn-edit';
+                    btnEdit.innerHTML = '<span class="material-symbols-outlined">edit</span>';
+                    btnEdit.title = 'Editar inscrição';
+                    btnEdit.setAttribute('aria-label', 'Editar inscrição');
+                    btnEdit.addEventListener('click', () => prepararEdicao(inscrito));
+
+                    // Botão Excluir com ícone do Material Symbols
+                    const btnDel = document.createElement('button');
+                    btnDel.className = 'btn-small btn-delete';
+                    btnDel.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+                    btnDel.title = 'Excluir inscrição';
+                    btnDel.setAttribute('aria-label', 'Excluir inscrição');
+                    btnDel.addEventListener('click', () => excluirInscricao(inscrito.id));
+
+                    acoes.appendChild(btnEdit);
+                    acoes.appendChild(btnDel);
+
+                    item.appendChild(info);
+                    item.appendChild(acoes);
+                    listaDiv.appendChild(item);
+                });
 
             } catch (error) {
                 listaDiv.innerHTML = '<p style="color: var(--error-color);">Erro ao carregar lista.</p>';
             }
         }
 
-        // Preenche o formulário para edição
-        function prepararEdicao(id, nome, email, trilha) {
-            idEditando = id;
-            document.getElementById('nome').value = nome;
-            document.getElementById('email').value = email;
-            document.getElementById('trilha').value = trilha;
-            submitBtn.textContent = 'Salvar Alterações';
-            submitBtn.style.backgroundColor = '#FBBC05';
+        function prepararEdicao(inscrito) {
+            idEditando = inscrito.id;
+            document.getElementById('nome').value = inscrito.nome;
+            document.getElementById('email').value = inscrito.email;
+            document.getElementById('trilha').value = inscrito.trilha;
+            
+            btnText.textContent = 'Salvar Alterações';
+            btnIcon.textContent = 'save';
+            submitBtn.style.backgroundColor = 'var(--warning-color)';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Lógica de exclusão
         async function excluirInscricao(id) {
             if (!confirm('Tem certeza que deseja excluir esta inscrição?')) return;
 
             try {
-                const response = await fetch(\`/api/inscricoes/\${id}\`, { method: 'DELETE' });
+                const response = await fetch(`/api/inscricoes/${id}`, { method: 'DELETE' });
                 if (response.ok) {
                     mostrarMensagem('Inscrição excluída com sucesso!', 'success');
                     carregarInscritos();
@@ -214,7 +293,7 @@
                 trilha: document.getElementById('trilha').value
             };
 
-            const url = idEditando ? \`/api/inscricoes/\${idEditando}\` : '/api/inscricoes/';
+            const url = idEditando ? `/api/inscricoes/${idEditando}` : '/api/inscricoes/';
             const method = idEditando ? 'PUT' : 'POST';
 
             try {
@@ -241,27 +320,23 @@
         function cancelarEdicao() {
             idEditando = null;
             form.reset();
-            submitBtn.textContent = 'Realizar Inscrição';
+            btnText.textContent = 'Realizar Inscrição';
+            btnIcon.textContent = 'person_add';
             submitBtn.style.backgroundColor = 'var(--primary-color)';
         }
 
-        /**
-         * Exibe um feedback visual (toast) que desaparece após 3 segundos.
-         * Princípio V: Código didático com comentários em português.
-         */
         function mostrarMensagem(texto, tipo) {
-            // Limpa o timeout anterior se houver para evitar que o toast feche prematuramente
             if (timeoutMensagem) clearTimeout(timeoutMensagem);
-
             mensagemDiv.textContent = texto;
             mensagemDiv.className = tipo;
             mensagemDiv.style.display = 'block';
-
-            // Esconde a mensagem após 3 segundos
             timeoutMensagem = setTimeout(() => {
                 mensagemDiv.style.display = 'none';
             }, 3000);
         }
     </script>
+</body>
+</html>
+
 </body>
 </html>
