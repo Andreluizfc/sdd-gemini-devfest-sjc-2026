@@ -15,8 +15,7 @@ primeiro escrevemos o que queremos (a especificação), e só depois a IA implem
 Cada etapa do Spec Kit virou um **Pull Request** separado. Leia na ordem:
 abra o PR, veja os arquivos que a etapa criou e leia a explicação na descrição.
 
-O tutorial completo, que cresce a cada PR, está em
-**[`docs/TUTORIAL.md`](docs/TUTORIAL.md)**.
+O tutorial completo está em **[`docs/TUTORIAL.md`](docs/TUTORIAL.md)** (também em [PDF](docs/TUTORIAL.pdf)).
 
 ## 🗺️ Linha do tempo
 
@@ -30,9 +29,25 @@ O tutorial completo, que cresce a cada PR, está em
 | 5 | `/speckit.tasks` | Quebra o plano em tarefas pequenas | [#6](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/6) |
 | 6 | `/speckit.analyze` | Confere se tudo está consistente | [#7](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/7) |
 | 7 | `/speckit.implement` | A IA escreve o código seguindo as tarefas | [#8](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/8) |
-| 8 | `docker compose up` | Rodamos e testamos o sistema | _em breve_ |
+| 8 | `docker compose up` | Rodamos e testamos o sistema | [#9](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/9) |
 
-## 🧰 O que você precisa ter instalado
+## 🚀 Rodando o sistema
+
+Precisa só do Docker:
+
+```bash
+git clone https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026.git
+cd sdd-gemini-devfest-sjc-2026
+docker compose up -d --build
+```
+
+- **Página:** http://localhost:8000
+- **API (Swagger):** http://localhost:8000/docs
+- **Testes:** `docker compose exec app pytest`
+
+![Sistema de inscrição rodando](docs/imagens/08-sistema-rodando.png)
+
+## 🧰 Para refazer o tutorial do zero
 
 - [uv](https://docs.astral.sh/uv/) para instalar o Spec Kit
 - [Node.js 20+](https://nodejs.org/) para instalar o Gemini CLI
