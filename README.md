@@ -25,7 +25,7 @@ O tutorial completo, que cresce a cada PR, está em
 | 0 | `specify init` | Prepara o projeto para usar o Spec Kit com o Gemini | [#1](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/1) |
 | 1 | `/speckit.constitution` | Define os princípios do projeto | [#2](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/2) |
 | 2 | `/speckit.specify` | Escreve os requisitos (o quê e por quê) | [#3](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/3) |
-| 3 | `/speckit.clarify` | Tira as dúvidas da especificação | _em breve_ |
+| 3 | `/speckit.clarify` | Tira as dúvidas da especificação | [#4](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/4) |
 | 4 | `/speckit.plan` | Decide como construir (stack, dados, API) | _em breve_ |
 | 5 | `/speckit.tasks` | Quebra o plano em tarefas pequenas | _em breve_ |
 | 6 | `/speckit.analyze` | Confere se tudo está consistente | _em breve_ |
