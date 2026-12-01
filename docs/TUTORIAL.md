@@ -8,6 +8,7 @@
 - [Antes de começar: o que é SDD?](#antes-de-começar-o-que-é-sdd)
 - [Passo 0 — Preparando o ambiente](#passo-0--preparando-o-ambiente)
 - [Passo 1 — A Constituição](#passo-1--a-constituição)
+- [Passo 2 — A Especificação](#passo-2--a-especificação)
 
 ---
 
@@ -306,3 +307,131 @@ Se algo estiver errado, **não edite o código depois — corrija a constituiç�
 pode editar o arquivo à mão ou rodar `/speckit.constitution` de novo pedindo a alteração.
 
 ✅ **Fim do Passo 1.** Temos as regras do jogo. Ainda não existe nenhuma linha de código.
+
+---
+
+## Passo 2 — A Especificação
+
+> **Comando:** `/speckit.specify`
+> **Objetivo:** descrever **o que** o sistema faz e **por quê** — sem falar de tecnologia.
+> **Arquivos criados:** `specs/001-devfest-registration/spec.md`, `.../checklists/requirements.md`, `.specify/feature.json`
+> **PR:** Passo 2 — Especificação
+
+### 2.1 O que é a especificação?
+
+A especificação (ou *spec*) é o documento central do SDD. Ela descreve a funcionalidade
+do ponto de vista de **quem usa**, não de quem programa.
+
+| A spec fala de... | A spec NÃO fala de... |
+|---|---|
+| Quem usa o sistema | Qual linguagem ou framework |
+| O que a pessoa precisa fazer | Tabelas do banco de dados |
+| Por que isso é importante | Endpoints, rotas, JSON |
+| Como saber se ficou pronto | Bibliotecas |
+
+> 💡 A regra de ouro: **uma pessoa da organização do evento, que não programa, deve
+> conseguir ler a spec e dizer "é isso mesmo que eu quero"**.
+
+A tecnologia vem só no próximo grande passo, o **plano**.
+
+### 2.2 O que escrever no prompt
+
+Um bom prompt de `/speckit.specify` responde:
+
+1. **Quem** vai usar? → a organização do evento
+2. **O que** precisa fazer? → cadastrar, listar, editar e excluir inscrições
+3. **Por quê?** → a planilha atual perde dados e permite inscrições duplicadas
+4. **Limites** → escopo pequeno, é uma demo
+
+Repare que o **"por quê"** é importante: foi ele que fez o Gemini criar sozinho a regra de
+*e-mail único* (FR-003), porque citamos que "pessoas se inscreveram duas vezes".
+
+Também pedimos: *"Se algo estiver ambíguo, marque com `[NEEDS CLARIFICATION]` em vez de
+supor"*. Isso evita que a IA invente respostas para perguntas que só você pode responder.
+
+O prompt completo está em [`docs/prompts/02-specify.md`](prompts/02-specify.md).
+
+### 2.3 Rodando o comando
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/02-specify.md)"
+```
+
+Levou cerca de **40 segundos**. Resposta completa:
+[`docs/respostas/02-specify.md`](respostas/02-specify.md).
+
+### 2.4 O que o Gemini fez
+
+1. **Deu um nome curto** para a funcionalidade: `devfest-registration`.
+2. **Criou a pasta** `specs/001-devfest-registration/` — o `001` é sequencial; a próxima
+   funcionalidade do projeto seria `002-...`.
+3. **Preencheu o modelo** `.specify/templates/spec-template.md`, gerando o `spec.md`.
+4. **Gravou** `.specify/feature.json`, que diz aos próximos comandos qual é a funcionalidade
+   ativa.
+5. **Criou um checklist de qualidade** (`checklists/requirements.md`) e conferiu a própria
+   spec contra ele.
+6. **Fez uma pergunta**, porque encontrou uma ambiguidade (veja 2.6).
+
+### 2.5 Anatomia do `spec.md`
+
+Abra [`specs/001-devfest-registration/spec.md`](../specs/001-devfest-registration/spec.md).
+Ele tem 4 partes:
+
+**① Histórias de usuário, com prioridade**
+
+```markdown
+### User Story 1 - Cadastro de Participante (Priority: P1)
+Como membro da organização, quero cadastrar um novo participante informando
+seu nome, e-mail e trilha de interesse, para que ele esteja oficialmente inscrito.
+```
+
+Cada história tem uma **prioridade** (P1 é a mais importante) e um **teste independente**:
+dá para entregar e testar só a P1, sem as outras. Isso permite construir o sistema em
+fatias.
+
+**② Cenários de aceite (Dado / Quando / Então)**
+
+```markdown
+**Given** que já existe uma inscrição com o e-mail "joao@exemplo.com",
+**When** tento cadastrar outra pessoa com o mesmo e-mail,
+**Then** o sistema deve impedir a duplicidade e exibir um erro amigável.
+```
+
+Esse formato (*Given/When/Then*) vira teste automatizado quase de graça mais tarde.
+
+**③ Requisitos funcionais (FR-001, FR-002...)**
+
+```markdown
+- **FR-002**: As Trilhas de Interesse DEVEM ser limitadas a: Web, Mobile, Cloud e IA.
+- **FR-003**: O sistema DEVE validar que o e-mail fornecido é único para evitar duplicatas.
+```
+
+Cada requisito tem um **código**. Mais à frente, cada tarefa de implementação vai
+referenciar esses códigos — assim dá para rastrear *por que* cada linha de código existe.
+
+**④ Critérios de sucesso e suposições**
+
+```markdown
+- **SC-004**: O sistema impede 100% das tentativas de cadastro com e-mails duplicados.
+```
+
+São metas **mensuráveis**. E a seção *Assumptions* lista o que a IA supôs — **leia com
+atenção**, porque é ali que costumam aparecer surpresas.
+
+### 2.6 Revise antes de seguir!
+
+Lendo a spec, encontramos três pontos de atenção:
+
+1. **`[NEEDS CLARIFICATION]` no FR-009** — o Gemini perguntou se a API deveria ter alguma
+   autenticação (chave de API), mesmo com a página aberta. Boa pergunta! Vamos responder no
+   próximo passo.
+2. **Uma suposição errada** — em *Assumptions* ele escreveu que "não há necessidade de
+   banco de dados (pode ser arquivo local ou memória)". Mas a nossa **constituição** manda
+   usar PostgreSQL. Isso também será corrigido no próximo passo.
+3. **Itens que não pedimos, mas fazem sentido** — validação de e-mail, campos obrigatórios
+   e "a última edição vence" em edições simultâneas. Mantivemos.
+
+> ⚠️ Repare que **não editamos nada à mão**. Em vez disso, vamos usar o comando feito
+> exatamente para isso: `/speckit.clarify`.
+
+✅ **Fim do Passo 2.** Sabemos **o que** construir e **por quê**. Ainda nenhuma linha de código.
