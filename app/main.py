@@ -3,7 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, select
 from app.database import init_db, get_session
-from app.models import Inscricao
+from app.models import Inscricao, InscricaoCreate
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,13 +20,14 @@ app = FastAPI(
 )
 
 @app.post("/api/inscricoes/", response_model=Inscricao, status_code=status.HTTP_201_CREATED)
-def criar_inscricao(inscricao: Inscricao, session: Session = Depends(get_session)):
+def criar_inscricao(dados: InscricaoCreate, session: Session = Depends(get_session)):
     """
     Cria uma nova inscrição no DevFest.
-    Verifica se o e-mail já está cadastrado para evitar duplicidade.
+    Recebe 'InscricaoCreate' para validar os dados de entrada.
+    Converte para 'Inscricao' (modelo de banco) para salvar no banco.
     """
-    # Verifica duplicidade de e-mail
-    statement = select(Inscricao).where(Inscricao.email == inscricao.email)
+    # Verifica duplicidade de e-mail (já normalizado para lowercase pelo InscricaoCreate)
+    statement = select(Inscricao).where(Inscricao.email == dados.email)
     existente = session.exec(statement).first()
     
     if existente:
@@ -35,7 +36,9 @@ def criar_inscricao(inscricao: Inscricao, session: Session = Depends(get_session
             detail="Este e-mail já cadastrado para o evento."
         )
     
-    # Salva a nova inscrição
+    # model_validate cria a instância do modelo de banco a partir dos dados validados
+    inscricao = Inscricao.model_validate(dados)
+    
     session.add(inscricao)
     session.commit()
     session.refresh(inscricao)

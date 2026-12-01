@@ -40,3 +40,47 @@ def test_criar_inscricao_email_duplicado(client):
     
     assert response.status_code == status.HTTP_409_CONFLICT
     assert "e-mail já cadastrado" in response.json()["detail"].lower()
+
+def test_criar_inscricao_email_maiusculas_duplicado(client):
+    """
+    Correção: Garante que e-mails com maiúsculas/minúsculas são tratados como iguais.
+    """
+    # Cadastro inicial com maiúsculas
+    client.post("/api/inscricoes/", json={
+        "nome": "Ana",
+        "email": "Ana@Exemplo.com",
+        "trilha": "Web"
+    })
+    
+    # Tentativa com minúsculas: Deve retornar 409
+    response = client.post("/api/inscricoes/", json={
+        "nome": "ana",
+        "email": "ana@exemplo.com",
+        "trilha": "Web"
+    })
+    
+    assert response.status_code == status.HTTP_409_CONFLICT
+
+def test_criar_inscricao_email_invalido(client):
+    """
+    Correção: Garante que e-mail inválido retorna 422 Unprocessable Entity.
+    """
+    payload = {
+        "nome": "Invalido",
+        "email": "nao-e-email",
+        "trilha": "Web"
+    }
+    response = client.post("/api/inscricoes/", json=payload)
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+def test_criar_inscricao_trilha_invalida(client):
+    """
+    Correção: Garante que trilha inexistente retorna 422 Unprocessable Entity.
+    """
+    payload = {
+        "nome": "Invalido",
+        "email": "valido@email.com",
+        "trilha": "Games"
+    }
+    response = client.post("/api/inscricoes/", json=payload)
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

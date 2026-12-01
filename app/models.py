@@ -6,37 +6,42 @@ from pydantic import EmailStr, field_validator
 class TrilhaEnum(str, Enum):
     """
     Define as trilhas disponíveis no DevFest SJC 2026.
-    O uso de Enum garante que apenas valores válidos sejam aceitos pela API.
     """
     WEB = "Web"
     MOBILE = "Mobile"
     CLOUD = "Cloud"
     IA = "IA"
 
-class Inscricao(SQLModel, table=True):
+class InscricaoBase(SQLModel):
     """
-    Representa uma inscrição no evento.
-    table=True indica que esta classe mapeia para uma tabela no banco de dados.
+    Classe base contendo apenas os dados da inscrição.
+    No SQLModel, classes com 'table=True' pulam a validação do Pydantic.
+    Usamos esta classe base (sem table=True) para garantir que as validações funcionem.
     """
-    id: Optional[int] = Field(default=None, primary_key=True)
-    
-    # O nome é obrigatório para identificação do participante
     nome: str = Field(index=True)
-    
-    # O e-mail é único (unique=True) para evitar duplicidade de inscrições
-    # EmailStr valida o formato do e-mail automaticamente
     email: EmailStr = Field(unique=True, index=True)
-    
-    # A trilha de interesse do participante
     trilha: TrilhaEnum
 
     @field_validator("email", mode="before")
     @classmethod
     def normalizar_email(cls, v):
         """
-        Normaliza o e-mail para letras minúsculas antes da validação.
-        Isso evita que 'User@Exemplo.com' e 'user@exemplo.com' sejam tratados como diferentes.
+        Normaliza o e-mail para letras minúsculas.
         """
         if isinstance(v, str):
             return v.lower()
         return v
+
+class Inscricao(InscricaoBase, table=True):
+    """
+    Representação da tabela no banco de dados.
+    Herda os campos e validações da base e adiciona o ID (chave primária).
+    """
+    id: Optional[int] = Field(default=None, primary_key=True)
+
+class InscricaoCreate(InscricaoBase):
+    """
+    Modelo usado para receber dados da API (POST).
+    Herda da base para garantir que os dados de entrada sejam validados pelo Pydantic.
+    """
+    pass

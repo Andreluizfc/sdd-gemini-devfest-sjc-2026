@@ -2,7 +2,9 @@ services:
   app:
     build: .
     volumes:
-      - ./app:/code/app
+      # Montamos a raiz do projeto (.:/code) em vez de apenas ./app.
+      # Isso garante que arquivos de configuração como pytest.ini sejam visíveis no container.
+      - .:/code
     ports:
       - "8000:8000"
     environment:
