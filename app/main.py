@@ -22,6 +22,7 @@ app = FastAPI(
 def health_check():
     return {"status": "ok", "message": "DevFest SJC 2026 API está ativa!"}
 
-# Monta o diretório de arquivos estáticos para servir o frontend (index.html, CSS, JS)
-# O parâmetro name="static" é usado internamente pelo FastAPI para gerar URLs
+# IMPORTANTE: O mount na raiz ("/") deve ser a ÚLTIMA rota definida.
+# Caso contrário, ele capturaria todas as requisições (shadowing), impedindo
+# que as rotas de API definidas posteriormente fossem alcançadas.
 app.mount("/", StaticFiles(directory="app/static", html=True), name="static")

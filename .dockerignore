@@ -6,7 +6,6 @@ __pycache__/
 .gitignore
 Dockerfile
 docker-compose.yml
-requirements.txt
 .specify/
 specs/
 docs/
