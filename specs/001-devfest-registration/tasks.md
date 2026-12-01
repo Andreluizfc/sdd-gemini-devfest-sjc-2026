@@ -46,11 +46,11 @@
 
 ## Fase 5: História de Usuário 3 - Gestão de Inscrição (Prioridade: P2)
 
-- [ ] T015 [US3] Teste pytest: Buscar inscrição por ID (GET) em app/tests/test_api.py
-- [ ] T016 [US3] Teste pytest: Atualizar inscrição (PUT) em app/tests/test_api.py
-- [ ] T017 [US3] Teste pytest: Excluir inscrição (DELETE) em app/tests/test_api.py
-- [ ] T018 [US3] Implementar endpoints GET /{id}, PUT /{id} e DELETE /{id} em app/main.py
-- [ ] T019 [US3] Adicionar botões e lógica de edição/exclusão na interface em app/static/index.html
+- [X] T015 [US3] Teste pytest: Buscar inscrição por ID (GET) em app/tests/test_api.py
+- [X] T016 [US3] Teste pytest: Atualizar inscrição (PUT) em app/tests/test_api.py
+- [X] T017 [US3] Teste pytest: Excluir inscrição (DELETE) em app/tests/test_api.py
+- [X] T018 [US3] Implementar endpoints GET /{id}, PUT /{id} e DELETE /{id} em app/main.py
+- [X] T019 [US3] Adicionar botões e lógica de edição/exclusão na interface em app/static/index.html
 
 ---
 

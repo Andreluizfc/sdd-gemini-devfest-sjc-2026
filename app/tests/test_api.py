@@ -106,3 +106,70 @@ def test_listar_inscricoes(client):
     # Verifica se o item criado está na lista
     emails = [item["email"] for item in data]
     assert "lista@teste.com" in emails
+
+def test_buscar_inscricao_por_id(client):
+    """
+    T015: Testa a busca de uma inscrição específica pelo ID.
+    """
+    # Cria uma inscrição para buscar
+    response_post = client.post("/api/inscricoes/", json={
+        "nome": "Busca ID",
+        "email": "buscaid@teste.com",
+        "trilha": "IA"
+    })
+    id_inscricao = response_post.json()["id"]
+
+    # Busca pelo ID
+    response = client.get(f"/api/inscricoes/{id_inscricao}")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["email"] == "buscaid@teste.com"
+
+def test_buscar_inscricao_id_inexistente(client):
+    """
+    T015 extra: Garante 404 para ID que não existe.
+    """
+    response = client.get("/api/inscricoes/9999")
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+def test_atualizar_inscricao(client):
+    """
+    T016: Testa a atualização de dados de uma inscrição existente.
+    """
+    # Cria uma inscrição
+    response_post = client.post("/api/inscricoes/", json={
+        "nome": "Original",
+        "email": "original@teste.com",
+        "trilha": "Web"
+    })
+    id_inscricao = response_post.json()["id"]
+
+    # Atualiza
+    payload_update = {
+        "nome": "Atualizado",
+        "email": "atualizado@teste.com",
+        "trilha": "Mobile"
+    }
+    response = client.put(f"/api/inscricoes/{id_inscricao}", json=payload_update)
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["nome"] == "Atualizado"
+    assert response.json()["email"] == "atualizado@teste.com"
+
+def test_excluir_inscricao(client):
+    """
+    T017: Testa a exclusão de uma inscrição.
+    """
+    # Cria uma inscrição
+    response_post = client.post("/api/inscricoes/", json={
+        "nome": "Para Deletar",
+        "email": "deletar@teste.com",
+        "trilha": "Cloud"
+    })
+    id_inscricao = response_post.json()["id"]
+
+    # Exclui
+    response = client.delete(f"/api/inscricoes/{id_inscricao}")
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    # Verifica se foi excluído mesmo
+    response_get = client.get(f"/api/inscricoes/{id_inscricao}")
+    assert response_get.status_code == status.HTTP_404_NOT_FOUND

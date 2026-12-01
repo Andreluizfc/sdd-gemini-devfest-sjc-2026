@@ -52,6 +52,55 @@ def listar_inscricoes(session: Session = Depends(get_session)):
     """
     return session.exec(select(Inscricao)).all()
 
+@app.get("/api/inscricoes/{id}", response_model=Inscricao)
+def buscar_inscricao(id: int, session: Session = Depends(get_session)):
+    """
+    Busca uma inscrição pelo seu ID.
+    """
+    inscricao = session.get(Inscricao, id)
+    if not inscricao:
+        raise HTTPException(status_code=404, detail="Inscrição não encontrada")
+    return inscricao
+
+@app.put("/api/inscricoes/{id}", response_model=Inscricao)
+def atualizar_inscricao(id: int, dados: InscricaoCreate, session: Session = Depends(get_session)):
+    """
+    Atualiza os dados de uma inscrição existente.
+    """
+    inscricao_db = session.get(Inscricao, id)
+    if not inscricao_db:
+        raise HTTPException(status_code=404, detail="Inscrição não encontrada")
+    
+    # Verifica se o novo e-mail já está em uso por OUTRA inscrição
+    if dados.email != inscricao_db.email:
+        statement = select(Inscricao).where(Inscricao.email == dados.email)
+        existente = session.exec(statement).first()
+        if existente:
+            raise HTTPException(status_code=409, detail="E-mail já cadastrado por outro participante")
+
+    # Atualiza os dados da instância do banco com as novas informações
+    dados_dict = dados.model_dump(exclude_unset=True)
+    for key, value in dados_dict.items():
+        setattr(inscricao_db, key, value)
+    
+    session.add(inscricao_db)
+    session.commit()
+    session.refresh(inscricao_db)
+    return inscricao_db
+
+@app.delete("/api/inscricoes/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def excluir_inscricao(id: int, session: Session = Depends(get_session)):
+    """
+    Remove permanentemente uma inscrição do sistema.
+    """
+    inscricao = session.get(Inscricao, id)
+    if not inscricao:
+        raise HTTPException(status_code=404, detail="Inscrição não encontrada")
+    
+    session.delete(inscricao)
+    session.commit()
+    return None
+
 # Rota raiz apenas para verificação rápida de saúde da API
 @app.get("/health")
 def health_check():

@@ -132,6 +132,10 @@
         const form = document.getElementById('inscricaoForm');
         const mensagemDiv = document.getElementById('mensagem');
         const listaDiv = document.getElementById('listaInscritos');
+        const submitBtn = form.querySelector('button');
+        
+        // Estado para controlar se estamos editando
+        let idEditando = null;
 
         // Carrega a lista inicial ao abrir a página
         window.addEventListener('load', carregarInscritos);
@@ -146,16 +150,48 @@
                     return;
                 }
 
-                // Renderiza cada inscrição como um pequeno card
+                // Renderiza cada inscrição com botões de ação
                 listaDiv.innerHTML = data.map(inscrito => `
-                    <div style="padding: 0.75rem; border-bottom: 1px solid #eee; font-size: 0.9rem;">
-                        <strong>${inscrito.nome}</strong><br>
-                        <span style="color: #666;">${inscrito.email} - Trilha: ${inscrito.trilha}</span>
+                    <div style="padding: 0.75rem; border-bottom: 1px solid #eee; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${inscrito.nome}</strong><br>
+                            <span style="color: #666;">${inscrito.email} - Trilha: ${inscrito.trilha}</span>
+                        </div>
+                        <div>
+                            <button onclick="prepararEdicao(${inscrito.id}, '${inscrito.nome}', '${inscrito.email}', '${inscrito.trilha}')" style="padding: 0.25rem 0.5rem; width: auto; background: #FBBC05; margin-right: 0.25rem; font-size: 0.7rem;">Editar</button>
+                            <button onclick="excluirInscricao(${inscrito.id})" style="padding: 0.25rem 0.5rem; width: auto; background: var(--error-color); font-size: 0.7rem;">Excluir</button>
+                        </div>
                     </div>
                 `).join('');
 
             } catch (error) {
                 listaDiv.innerHTML = '<p style="color: var(--error-color);">Erro ao carregar lista.</p>';
+            }
+        }
+
+        // Preenche o formulário para edição
+        function prepararEdicao(id, nome, email, trilha) {
+            idEditando = id;
+            document.getElementById('nome').value = nome;
+            document.getElementById('email').value = email;
+            document.getElementById('trilha').value = trilha;
+            submitBtn.textContent = 'Salvar Alterações';
+            submitBtn.style.backgroundColor = '#FBBC05';
+            window.scrollTo(0, 0);
+        }
+
+        // Lógica de exclusão
+        async function excluirInscricao(id) {
+            if (!confirm('Tem certeza que deseja excluir esta inscrição?')) return;
+
+            try {
+                const response = await fetch(\`/api/inscricoes/\${id}\`, { method: 'DELETE' });
+                if (response.ok) {
+                    mostrarMensagem('Inscrição excluída.', 'success');
+                    carregarInscritos();
+                }
+            } catch (error) {
+                mostrarMensagem('Erro ao excluir.', 'error');
             }
         }
 
@@ -168,10 +204,12 @@
                 trilha: document.getElementById('trilha').value
             };
 
+            const url = idEditando ? \`/api/inscricoes/\${idEditando}\` : '/api/inscricoes/';
+            const method = idEditando ? 'PUT' : 'POST';
+
             try {
-                // Envio assíncrono usando Fetch API conforme a Constituição
-                const response = await fetch('/api/inscricoes/', {
-                    method: 'POST',
+                const response = await fetch(url, {
+                    method: method,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -179,17 +217,23 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    mostrarMensagem('Inscrição realizada com sucesso!', 'success');
-                    form.reset();
-                    // Atualiza a lista após um novo cadastro
+                    mostrarMensagem(idEditando ? 'Atualizado com sucesso!' : 'Inscrição realizada!', 'success');
+                    cancelarEdicao();
                     carregarInscritos();
                 } else {
-                    mostrarMensagem(data.detail || 'Erro ao realizar inscrição.', 'error');
+                    mostrarMensagem(data.detail || 'Erro na operação.', 'error');
                 }
             } catch (error) {
-                mostrarMensagem('Erro de conexão com o servidor.', 'error');
+                mostrarMensagem('Erro de conexão.', 'error');
             }
         });
+
+        function cancelarEdicao() {
+            idEditando = null;
+            form.reset();
+            submitBtn.textContent = 'Realizar Inscrição';
+            submitBtn.style.backgroundColor = 'var(--primary-color)';
+        }
 
         function mostrarMensagem(texto, tipo) {
             mensagemDiv.textContent = texto;
