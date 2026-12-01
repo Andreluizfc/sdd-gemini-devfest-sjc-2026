@@ -12,6 +12,7 @@
 - [Passo 3 — Tirando as dúvidas (Clarify)](#passo-3--tirando-as-dúvidas-clarify)
 - [Passo 4 — O Plano técnico](#passo-4--o-plano-técnico)
 - [Passo 5 — As Tarefas](#passo-5--as-tarefas)
+- [Passo 6 — A Análise de consistência](#passo-6--a-análise-de-consistência)
 
 ---
 
@@ -726,3 +727,100 @@ Em vez de corrigir à mão, vamos usar o comando feito para encontrar exatamente
 problema: o `/speckit.analyze`, no próximo passo. Vamos ver se ele concorda com a gente.
 
 ✅ **Fim do Passo 5.** Temos um roteiro de 21 tarefas. Ainda nenhuma linha de código.
+
+---
+
+## Passo 6 — A Análise de consistência
+
+> **Comando:** `/speckit.analyze` (opcional, mas muito recomendado)
+> **Objetivo:** conferir se constituição, spec, plano e tarefas **contam a mesma história**.
+> **Arquivo alterado:** `specs/001-devfest-registration/tasks.md` (pela correção, não pelo analyze)
+> **PR:** Passo 6 — Análise
+
+### 6.1 Para que serve?
+
+Até aqui geramos 4 documentos em momentos diferentes. É fácil eles ficarem
+desalinhados: um requisito da spec que nenhuma tarefa implementa, uma tarefa que contradiz o
+plano, um termo vago...
+
+O `/speckit.analyze` é um **revisor automático**. Ele:
+
+- cruza **cada requisito** (FR-xxx) e **cada critério de sucesso** (SC-xxx) com as tarefas;
+- procura **ambiguidades**, **duplicações** e **inconsistências**;
+- confere a **constituição**;
+- dá uma **severidade** para cada problema (crítica, alta, média, baixa).
+
+> ⚠️ **Ele é somente leitura.** O analyze não altera nenhum arquivo: ele só gera um
+> relatório e pergunta se você quer as correções. A decisão é sua.
+
+### 6.2 Rodando o comando
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/06-analyze.md)"
+```
+
+Levou cerca de **30 segundos**. Relatório completo em
+[`docs/respostas/06-analyze.md`](respostas/06-analyze.md).
+
+### 6.3 O que ele encontrou
+
+| ID | Severidade | Problema | 
+|---|---|---|
+| G1 | **Alta** | O critério SC-001 (cadastro em menos de 30s) não tem nenhuma tarefa que verifique |
+| G2 | Média | A tarefa do modelo não diz que a trilha só aceita Web, Mobile, Cloud e IA |
+| A1 | Média | "A API responde de forma consistente" é vago |
+| U1 | Média | "Validação de e-mail (regex)" — qual regex? |
+| I1 | Baixa | US4 fala em "JSON", o plano fala em contrato formal |
+| C1 | Baixa | Nenhuma tarefa garante o princípio V (código didático) |
+
+E uma **tabela de cobertura**: 13 de 14 requisitos/critérios têm tarefa (**93%**).
+
+### 6.4 O que ele NÃO encontrou
+
+No Passo 5 tínhamos anotado 4 dúvidas. Comparando:
+
+| Nossa dúvida do Passo 5 | O analyze pegou? |
+|---|---|
+| Falta tarefa para `GET /{id}` | ❌ Não |
+| US4 (integração via API) sem tarefa | ❌ Não (marcou como coberta) |
+| E-mail *case-insensitive* só no polimento | ❌ Não |
+| `[P]` em testes no mesmo arquivo | ❌ Não |
+
+> 🧠 **Lição:** o analyze é ótimo para achar lacunas de rastreabilidade (requisito sem
+> tarefa), mas **não substitui a sua leitura**. Ele é mais um par de olhos, não o único.
+
+### 6.5 Aplicando as correções
+
+O analyze terminou perguntando *"Gostaria que eu sugerisse as edições?"*. Respondemos
+**continuando a mesma conversa** com `--resume latest`, juntando os achados dele com os
+nossos ([`docs/prompts/06b-analyze-remediacao.md`](prompts/06b-analyze-remediacao.md)):
+
+```bash
+gemini --yolo --resume latest -p "$(cat docs/prompts/06b-analyze-remediacao.md)"
+```
+
+Resultado em `tasks.md` (de 21 para **22 tarefas**):
+
+```diff
+-- [ ] T009 [US1] Definir modelo SQLModel para a entidade Inscricao em app/models.py
++- [ ] T009 [US1] Definir modelo SQLModel (app/models.py) usando EmailStr, Enum para
++      trilhas (Web, Mobile, Cloud, IA) e normalização de e-mail (lowercase)
+
++- [ ] T015 [US3] Teste pytest: Buscar inscrição por ID (GET) em app/tests/test_api.py
+
+-- [ ] T007 [P] [US1] Teste pytest: Criar inscrição com sucesso (POST) ...
++- [ ] T007 [US1] Teste pytest: Criar inscrição com sucesso (POST) ...
+
++- [ ] T021 [P] [US4] Validar documentação automática e endpoints no Swagger UI (/docs)
++- [ ] T022 Executar validação manual final (quickstart.md): cronometrar cadastro (< 30s)
++      e revisar nomes/comentários (Princípio V)
+```
+
+Decisões que tomamos sobre os achados:
+
+- **U1 (qual regex?)** → nem regex própria: usamos o `EmailStr` do Pydantic, que já valida
+  e-mail. Mais simples (princípio I).
+- **A1 e I1** (texto vago na spec) → deixamos como está: são de baixo impacto para uma demo.
+  Nem todo achado precisa ser corrigido — **você decide**.
+
+✅ **Fim do Passo 6.** Os documentos estão alinhados. Na próxima etapa, finalmente, código!
