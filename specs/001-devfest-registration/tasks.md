@@ -56,9 +56,9 @@
 
 ## Fase 6: Polimento e Critérios de Sucesso
 
-- [ ] T020 [P] Implementar feedback visual (toasts/alertas) para ações de sucesso/erro em app/static/index.html
-- [ ] T021 [P] [US4] Validar documentação automática e endpoints no Swagger UI (/docs)
-- [ ] T022 Executar validação manual final (quickstart.md): cronometrar cadastro (< 30s) e revisar nomes/comentários (Princípio V)
+- [X] T020 [P] Implementar feedback visual (toasts/alertas) para ações de sucesso/erro em app/static/index.html
+- [X] T021 [P] [US4] Validar documentação automática e endpoints no Swagger UI (/docs)
+- [X] T022 Executar validação manual final (quickstart.md): cronometrar cadastro (< 30s) e revisar nomes/comentários (Princípio V)
 
 ---
 
