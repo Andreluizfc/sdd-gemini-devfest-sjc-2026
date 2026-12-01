@@ -84,3 +84,25 @@ def test_criar_inscricao_trilha_invalida(client):
     }
     response = client.post("/api/inscricoes/", json=payload)
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+def test_listar_inscricoes(client):
+    """
+    T012: Testa a listagem de todas as inscrições.
+    Deve retornar uma lista (pode estar vazia ou conter as inscrições criadas).
+    """
+    # Garante que temos pelo menos um dado para listar
+    client.post("/api/inscricoes/", json={
+        "nome": "Lista Teste",
+        "email": "lista@teste.com",
+        "trilha": "Web"
+    })
+    
+    response = client.get("/api/inscricoes/")
+    
+    assert response.status_code == status.HTTP_200_OK
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 1
+    # Verifica se o item criado está na lista
+    emails = [item["email"] for item in data]
+    assert "lista@teste.com" in emails

@@ -118,11 +118,46 @@
         </form>
 
         <div id="mensagem"></div>
+
+        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #dadce0;">
+
+        <h2>Inscritos Confirmados</h2>
+        <div id="listaInscritos" style="margin-top: 1rem;">
+            <!-- A lista será preenchida dinamicamente pelo JavaScript -->
+            Carregando inscritos...
+        </div>
     </div>
 
     <script>
         const form = document.getElementById('inscricaoForm');
         const mensagemDiv = document.getElementById('mensagem');
+        const listaDiv = document.getElementById('listaInscritos');
+
+        // Carrega a lista inicial ao abrir a página
+        window.addEventListener('load', carregarInscritos);
+
+        async function carregarInscritos() {
+            try {
+                const response = await fetch('/api/inscricoes/');
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    listaDiv.innerHTML = '<p style="text-align: center; color: #666;">Ninguém inscrito ainda.</p>';
+                    return;
+                }
+
+                // Renderiza cada inscrição como um pequeno card
+                listaDiv.innerHTML = data.map(inscrito => `
+                    <div style="padding: 0.75rem; border-bottom: 1px solid #eee; font-size: 0.9rem;">
+                        <strong>${inscrito.nome}</strong><br>
+                        <span style="color: #666;">${inscrito.email} - Trilha: ${inscrito.trilha}</span>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                listaDiv.innerHTML = '<p style="color: var(--error-color);">Erro ao carregar lista.</p>';
+            }
+        }
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -146,6 +181,8 @@
                 if (response.ok) {
                     mostrarMensagem('Inscrição realizada com sucesso!', 'success');
                     form.reset();
+                    // Atualiza a lista após um novo cadastro
+                    carregarInscritos();
                 } else {
                     mostrarMensagem(data.detail || 'Erro ao realizar inscrição.', 'error');
                 }

@@ -1,12 +1,15 @@
 import os
 from sqlmodel import create_engine, Session, SQLModel
 
-# A URL do banco de dados é obtida das variáveis de ambiente definidas no docker-compose.yml
-# O padrão é o banco PostgreSQL rodando no container 'db'
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@db:5432/devfest")
+# Por padrão, usamos SQLite para simplicidade (Princípio I da Constituição)
+# Caso exista uma variável DATABASE_URL, ela será utilizada (ex: em produção/docker)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./devfest.db")
+
+# Configurações específicas para SQLite
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 # O engine é o componente que gerencia a conexão com o banco de dados
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
 
 # Importamos os modelos aqui para que o SQLModel.metadata.create_all(engine)
 # reconheça as tabelas que precisam ser criadas.

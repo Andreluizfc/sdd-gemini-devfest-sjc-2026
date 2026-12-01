@@ -38,9 +38,9 @@
 
 ## Fase 4: História de Usuário 2 - Visualização de Inscritos (Prioridade: P1)
 
-- [ ] T012 [US2] Teste pytest: Listar todas as inscrições (GET) em app/tests/test_api.py
-- [ ] T013 [US2] Implementar endpoint GET /api/inscricoes/ em app/main.py
-- [ ] T014 [US2] Implementar listagem dinâmica usando Fetch API em app/static/index.html
+- [X] T012 [US2] Teste pytest: Listar todas as inscrições (GET) em app/tests/test_api.py
+- [X] T013 [US2] Implementar endpoint GET /api/inscricoes/ em app/main.py
+- [X] T014 [US2] Implementar listagem dinâmica usando Fetch API em app/static/index.html
 
 ---
 

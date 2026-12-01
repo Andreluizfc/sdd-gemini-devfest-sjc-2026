@@ -44,6 +44,14 @@ def criar_inscricao(dados: InscricaoCreate, session: Session = Depends(get_sessi
     session.refresh(inscricao)
     return inscricao
 
+@app.get("/api/inscricoes/", response_model=list[Inscricao])
+def listar_inscricoes(session: Session = Depends(get_session)):
+    """
+    Retorna a lista de todos os participantes inscritos.
+    Utiliza SQLModel para buscar todos os registros da tabela 'Inscricao'.
+    """
+    return session.exec(select(Inscricao)).all()
+
 # Rota raiz apenas para verificação rápida de saúde da API
 @app.get("/health")
 def health_check():
