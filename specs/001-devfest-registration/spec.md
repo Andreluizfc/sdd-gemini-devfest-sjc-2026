@@ -7,6 +7,15 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
+## Clarifications
+
+### Session 2026-12-01
+- Q: Autenticação da API (FR-009) → A: Sem autenticação (API aberta como o frontend, seguindo a Constituição)
+- Q: Estratégia de Persistência de Dados → A: PostgreSQL (Conforme a Constituição, via Docker Compose)
+- Q: Flexibilidade das Trilhas de Interesse (FR-002) → A: Fixas no código (Simplicidade máxima, YAGNI)
+- Q: Rigor da Validação de E-mail (FR-003) → A: Formato básico (Regex); unicidade ignorando maiúsculas
+- Q: Comportamento da Interface após Ações (UX Flow) → A: Feedback visual + Update via Fetch (Sem recarregar a página)
+
 ### User Story 1 - Cadastro de Participante (Priority: P1)
 
 Como membro da organização, quero cadastrar um novo participante informando seu nome, e-mail e trilha de interesse, para que ele esteja oficialmente inscrito no evento.
@@ -67,21 +76,21 @@ Como desenvolvedor ou sistema externo, quero realizar as mesmas operações de g
 
 - O que acontece se o nome ou e-mail for enviado em branco? O sistema deve validar campos obrigatórios.
 - Como o sistema se comporta se duas pessoas tentarem editar o mesmo registro simultaneamente? (Para demo, a última alteração salva deve prevalecer).
-- E se o formato do e-mail for inválido? O sistema deve validar a estrutura do e-mail.
+- E se o formato do e-mail for inválido? O sistema deve validar a estrutura básica via Regex e garantir que a comparação de unicidade ignore maiúsculas/minúsculas.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: O sistema DEVE permitir o cadastro de inscrições com: Nome Completo, E-mail e Trilha de Interesse.
-- **FR-002**: As Trilhas de Interesse DEVEM ser limitadas a: Web, Mobile, Cloud e IA.
+- **FR-002**: As Trilhas de Interesse DEVEM ser limitadas a: Web, Mobile, Cloud e IA. Estas opções serão mantidas fixas no código para simplificar a implementação (YAGNI).
 - **FR-003**: O sistema DEVE validar que o e-mail fornecido é único para evitar duplicatas.
 - **FR-004**: O sistema DEVE permitir a listagem de todas as inscrições cadastradas.
 - **FR-005**: O sistema DEVE permitir a edição de todos os campos de uma inscrição existente.
 - **FR-006**: O sistema DEVE permitir a exclusão de uma inscrição.
 - **FR-007**: Todas as funcionalidades (CRUD) DEVEM estar disponíveis via interface Web.
 - **FR-008**: Todas as funcionalidades (CRUD) DEVEM estar disponíveis via API RESTful.
-- **FR-009**: [NEEDS CLARIFICATION: A API deve possuir algum mecanismo de autenticação básico (ex: chave de API) para prevenir acessos externos não autorizados, mesmo o front-end sendo aberto?]
+- **FR-009**: O sistema NÃO DEVE implementar mecanismos de autenticação para a API ou interface Web, mantendo o acesso público conforme a Constituição do Projeto.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -92,13 +101,14 @@ Como desenvolvedor ou sistema externo, quero realizar as mesmas operações de g
 ### Measurable Outcomes
 
 - **SC-001**: Um membro da organização consegue realizar uma inscrição completa em menos de 30 segundos.
-- **SC-002**: A lista de inscritos reflete novas inscrições ou alterações em tempo real (ou após recarregamento simples).
-- **SC-003**: A API responde a requisições de listagem e criação de forma consistente para integração.
-- **SC-004**: O sistema impede 100% das tentativas de cadastro com e-mails duplicados.
+- **SC-002**: A lista de inscritos reflete novas inscrições ou alterações sem necessidade de recarregar a página inteira, utilizando Fetch API.
+- **SC-003**: O sistema fornece feedback visual (mensagens de sucesso/erro) imediato após cada ação de CRUD.
+- **SC-004**: A API responde a requisições de listagem e criação de forma consistente para integração.
+- **SC-005**: O sistema impede 100% das tentativas de cadastro com e-mails duplicados (case-insensitive).
 
 ## Assumptions
 
 - O sistema será utilizado prioritariamente em desktops pela organização durante a demo.
 - O volume de dados será pequeno (escala de demonstração, ~100 inscrições).
-- Não há necessidade de persistência em banco de dados complexo para a demo (pode ser arquivo local ou memória, desde que atenda aos requisitos de não perder dados conforme a planilha).
+- A persistência de dados será feita em banco de dados PostgreSQL via Docker Compose, garantindo a integridade dos dados conforme exigido pela Constituição do Projeto.
 - "Qualquer pessoa com acesso à página consegue usar" significa que não há controles de permissão por usuário (RBAC) nesta fase.
