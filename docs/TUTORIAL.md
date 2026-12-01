@@ -7,6 +7,7 @@
 
 - [Antes de começar: o que é SDD?](#antes-de-começar-o-que-é-sdd)
 - [Passo 0 — Preparando o ambiente](#passo-0--preparando-o-ambiente)
+- [Passo 1 — A Constituição](#passo-1--a-constituição)
 
 ---
 
@@ -104,6 +105,25 @@ gemini -p "responda apenas: ok"
 
 > 💡 A chave tem um plano gratuito com limite de uso, suficiente para este tutorial.
 
+> ⚠️ **Por que chave de API e não "Login with Google"?** Desde junho de 2026 o Google não
+> aceita mais o login com conta pessoal no Gemini CLI (o erro diz *"This client is no longer
+> supported for Gemini Code Assist for individuals"*). Para contas pessoais, o caminho é a
+> chave do AI Studio. Se o `gemini` continuar tentando o login antigo, rode `gemini`, digite
+> `/auth` e escolha **Use Gemini API Key**.
+
+### 0.3.1 Escolhendo o modelo
+
+No plano gratuito, alguns modelos podem responder com erro `503` (alta demanda) ou `429`
+(cota esgotada). Por isso, este projeto fixa o modelo no arquivo `.gemini/settings.json`:
+
+```json
+{
+  "model": { "name": "gemini-3-flash-preview" }
+}
+```
+
+Para testar outro modelo sem mudar o arquivo, use `-m`: `gemini -m gemini-3.5-flash -p "oi"`.
+
 ### 0.4 Iniciar o projeto com `specify init`
 
 Dentro da pasta do projeto:
@@ -187,3 +207,102 @@ Neste repositório, todos os prompts usados estão salvos em [`docs/prompts/`](p
 para você conseguir reproduzir exatamente o que foi feito.
 
 ✅ **Fim do Passo 0.** O projeto está pronto. Ainda não existe nenhuma linha de código do sistema.
+
+---
+
+## Passo 1 — A Constituição
+
+> **Comando:** `/speckit.constitution`
+> **Objetivo:** escrever as regras que valem para o projeto inteiro.
+> **Arquivos criados/alterados:** `.specify/memory/constitution.md`, `GEMINI.md`
+> **PR:** Passo 1 — Constituição
+
+### 1.1 O que é a constituição?
+
+Assim como a constituição de um país, a do projeto define as **regras que ninguém pode
+quebrar**. Ela responde perguntas como:
+
+- Qual tecnologia vamos usar (e qual é proibida)?
+- O que é mais importante: simplicidade, desempenho, segurança?
+- Qual o mínimo de testes aceitável?
+- O que está fora do escopo?
+
+**Por que isso importa para a IA?** Sem regras, a IA "inventa": pode decidir usar React num
+dia e Vue no outro, criar 5 microsserviços para um CRUD, ou pular os testes. Com a
+constituição, **todos os próximos comandos** (`/speckit.plan`, `/speckit.tasks`,
+`/speckit.implement`) leem esse arquivo e precisam respeitá-lo. O `/speckit.plan`, por
+exemplo, tem uma seção chamada **"Constitution Check"** onde ele confere se o plano obedece
+cada princípio.
+
+> 💡 A constituição é escrita **uma vez por projeto**, não uma vez por funcionalidade.
+
+### 1.2 O que escrever no prompt
+
+Um bom prompt de constituição diz:
+
+1. **O contexto** — que projeto é este e para quem.
+2. **Os princípios** — de 3 a 7 regras curtas, de preferência numeradas.
+3. **As restrições** — o que é proibido ou está fora do escopo.
+4. **A governança** — como a constituição pode ser alterada.
+
+O prompt que usamos está em [`docs/prompts/01-constitution.md`](prompts/01-constitution.md).
+Os pontos principais:
+
+| Princípio | Por que escolhemos |
+|---|---|
+| Simplicidade acima de tudo | O público é iniciante: o código precisa caber na cabeça |
+| Poucos serviços (máx. 2 containers) | Só a aplicação e o banco. Nada de Nginx, Redis, filas... |
+| Stack fixa (FastAPI + PostgreSQL + HTML/JS puro) | Evita que a IA escolha uma stack diferente a cada etapa |
+| Testes no essencial (pytest no CRUD) | O mínimo para provar que a API funciona |
+| Código didático | Comentários e README pensados para quem está aprendendo |
+
+> 🤔 **Por que não usar Nginx?** Em produção é comum ter um servidor web (Nginx) ou um
+> balanceador de carga na frente da aplicação, cuidando de HTTPS, cache e de servir arquivos
+> estáticos. Para uma demo local, o próprio FastAPI consegue servir a página HTML — então
+> um container a menos para explicar.
+
+### 1.3 Rodando o comando
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/01-constitution.md)"
+```
+
+Ou, no modo interativo, abra `gemini` e cole o conteúdo do arquivo (que já começa com
+`/speckit.constitution`).
+
+O comando levou cerca de **2 minutos e meio**. A resposta completa do Gemini está em
+[`docs/respostas/01-constitution.md`](respostas/01-constitution.md).
+
+### 1.4 O que o Gemini fez
+
+1. Leu o modelo `.specify/memory/constitution.md` e encontrou os campos vazios
+   (`[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`, ...).
+2. Preencheu cada campo com base no nosso prompt.
+3. Deu uma **versão** à constituição: `1.0.0` (ela segue versionamento semântico — mudanças
+   futuras viram 1.1.0, 2.0.0...).
+4. Conferiu se os templates de plano, spec e tarefas continuam coerentes com os princípios.
+5. Escreveu um **Sync Impact Report** — um comentário no topo do arquivo dizendo o que mudou.
+6. Atualizou o `GEMINI.md` para lembrar a IA de sempre seguir a constituição.
+
+Trecho do resultado ([arquivo completo](../.specify/memory/constitution.md)):
+
+```markdown
+### II. Poucos serviços
+O sistema deve ser auto-contido e fácil de subir localmente. Utilizaremos no máximo
+2 containers Docker: um para a aplicação (backend + frontend) e outro para o banco de
+dados. Toda a infraestrutura deve ser iniciada com um único comando `docker compose up`.
+```
+
+### 1.5 Revise antes de seguir!
+
+Este é o hábito mais importante do SDD: **ler o que a IA gerou**. Pergunte-se:
+
+- [ ] Os princípios estão do jeito que eu quero?
+- [ ] Ficou alguma regra que eu não pedi? (Ex.: a IA adicionou uma seção "Padrões de
+      Interface" pedindo Fetch API — faz sentido, então mantivemos.)
+- [ ] Falta alguma restrição importante?
+
+Se algo estiver errado, **não edite o código depois — corrija a constituição agora**. Você
+pode editar o arquivo à mão ou rodar `/speckit.constitution` de novo pedindo a alteração.
+
+✅ **Fim do Passo 1.** Temos as regras do jogo. Ainda não existe nenhuma linha de código.
