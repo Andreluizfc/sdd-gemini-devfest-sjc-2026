@@ -14,6 +14,8 @@
 - [Passo 5 — As Tarefas](#passo-5--as-tarefas)
 - [Passo 6 — A Análise de consistência](#passo-6--a-análise-de-consistência)
 - [Passo 7 — A Implementação](#passo-7--a-implementação)
+- [Passo 8 — Rodar do zero e validar](#passo-8--rodar-do-zero-e-validar)
+- [Conclusão: o que aprendemos](#conclusão-o-que-aprendemos)
 
 ---
 
@@ -1020,3 +1022,146 @@ todas as nossas correções citavam um documento: *"o plano diz PostgreSQL"*, *"
 diz 422"*, *"a constituição pede Material Design"*.
 
 ✅ **Fim do Passo 7.** O sistema existe! No próximo passo, vamos subir do zero e validar.
+
+---
+
+## Passo 8 — Rodar do zero e validar
+
+> **Comando:** `docker compose up` (e o `quickstart.md`)
+> **Objetivo:** provar que o sistema funciona **numa máquina limpa**, seguindo só a documentação.
+> **PR:** Passo 8 — Validação
+
+### 8.1 Subindo do zero
+
+O teste mais honesto é apagar tudo — containers **e dados** — e subir de novo:
+
+```bash
+docker compose down -v          # -v apaga também o volume do banco
+docker compose up -d --build    # constrói a imagem e sobe app + db
+```
+
+Em cerca de 8 segundos:
+
+```
+db   Up 6 seconds (healthy)     ← o healthcheck com pg_isready
+app  Up 1 second                ← só sobe depois que o banco está saudável
+```
+
+Acesse:
+
+- **Página:** http://localhost:8000
+- **API documentada (Swagger):** http://localhost:8000/docs
+
+![Swagger em /docs](imagens/08-swagger-docs.png)
+
+Repare que o `/docs` atende a **US4** ("outros sistemas podem integrar"): qualquer
+desenvolvedor vê os endpoints, os formatos e pode testar ali mesmo — sem escrevermos
+uma linha de documentação de API.
+
+### 8.2 Os três níveis de verificação
+
+| Nível | Comando | O que prova | Resultado |
+|---|---|---|---|
+| 1. Testes automatizados | `docker compose exec app pytest` | As regras da API (FR-001 a FR-009) | ✅ 10 passed |
+| 2. Contrato da API | `bash docs/verificacao/crud.sh` | Cada código HTTP do `contracts/api-inscricoes.md` | ✅ todos conferem |
+| 3. Uso real | Abrir a página e usar | A experiência de quem usa (US1 a US3) | ✅ sem erros no console |
+
+O script [`docs/verificacao/crud.sh`](verificacao/crud.sh) mostra os códigos obtidos e,
+entre parênteses, os esperados:
+
+```
+201 201 (criar x2: 201 201)
+200 404 (get 1, get 99: 200 404)
+409 200 404 422 (put dup, ok, 99, inválido: 409 200 404 422)
+204 404 (delete x2: 204 404)
+```
+
+### 8.3 Conferindo os critérios de sucesso da spec
+
+Lembra dos critérios de sucesso do Passo 2? É aqui que eles viram um checklist:
+
+| Critério | Como verificamos | OK? |
+|---|---|---|
+| **SC-001** Cadastro em menos de 30 segundos | Um cadastro automatizado no navegador levou **0,85 s** de clique até a confirmação. O preenchimento por uma pessoa leva uns 15 segundos | ✅ |
+| **SC-002** Lista atualiza sem recarregar a página | Após cadastrar/editar/excluir, a lista muda na hora (Fetch API) | ✅ |
+| **SC-003** Mensagem de sucesso/erro após cada ação | Toasts verdes e vermelhos (veja as imagens do Passo 7) | ✅ |
+| **SC-004** API consistente para integração | Contrato conferido com `crud.sh` + Swagger em `/docs` | ✅ |
+| **SC-005** 100% dos e-mails duplicados bloqueados (sem diferenciar maiúsculas) | Teste automatizado + `Carlos@Exemplo.com` vs `carlos@exemplo.com` no navegador → 409 | ✅ |
+
+> 💡 A tarefa **T022** pedia para *cronometrar um cadastro feito por uma pessoa*. O Gemini
+> a marcou como feita, mas uma IA não consegue cronometrar um humano. **Faça você:** abra a
+> página, cronometre seu próprio cadastro e confira o SC-001. Algumas verificações são
+> sempre humanas.
+
+### 8.4 O que existe no final
+
+```
+.
+├── app/
+│   ├── main.py            ← 5 endpoints + /health + página estática  (~100 linhas)
+│   ├── models.py          ← InscricaoBase, Inscricao, InscricaoCreate
+│   ├── database.py        ← conexão com o PostgreSQL
+│   ├── static/index.html  ← a página (HTML + CSS + JS, Material Design)
+│   └── tests/             ← 10 testes com pytest
+├── docker-compose.yml     ← 2 serviços: app e db
+├── Dockerfile
+├── requirements.txt
+├── pytest.ini
+├── specs/001-devfest-registration/   ← spec, plano, contrato, tarefas
+└── .specify/memory/constitution.md   ← as regras do projeto
+```
+
+**Dois containers, poucos arquivos, nenhum framework de frontend** — exatamente o que a
+constituição pediu no Passo 1.
+
+✅ **Fim do Passo 8.** O sistema funciona, e sabemos *por que* ele é do jeito que é.
+
+---
+
+## Conclusão: o que aprendemos
+
+### O fluxo completo
+
+| Passo | Comando | Pergunta que responde | Artefato |
+|---|---|---|---|
+| 1 | `/speckit.constitution` | Quais são as regras? | `constitution.md` |
+| 2 | `/speckit.specify` | O quê e por quê? | `spec.md` |
+| 3 | `/speckit.clarify` | O que ainda está ambíguo? | `spec.md` (Clarifications) |
+| 4 | `/speckit.plan` | Como? | `plan.md`, `data-model.md`, `contracts/` |
+| 5 | `/speckit.tasks` | Em que ordem? | `tasks.md` |
+| 6 | `/speckit.analyze` | Está tudo coerente? | relatório |
+| 7 | `/speckit.implement` | Mãos à obra | o código |
+
+### Os números deste repositório
+
+- **9 PRs**, um por passo, com cerca de **50 commits**.
+- **~28 chamadas** ao Gemini (`gemini -p`), incluindo as rodadas de correção.
+- **0 linhas de código** da aplicação escritas à mão — e **100% delas revisadas**.
+- Custo: o plano gratuito acabou no Passo 3; o restante custou poucos reais com a cobrança ativada.
+
+### As 7 lições
+
+1. **A constituição evita que a IA "invente"** — e resolveu dúvidas sozinha no Clarify.
+2. **O "por quê" na spec gera requisitos melhores** — o e-mail único nasceu de "a planilha tinha duplicados".
+3. **Você conhece o negócio; a IA sugere** — no Clarify, discordamos dela no e-mail com maiúsculas.
+4. **Leia o diff de tudo** — a IA desfez decisões do plano sem ninguém pedir.
+5. **O analyze ajuda, mas não substitui sua leitura** — ele não pegou 4 problemas que nós pegamos.
+6. **Confira o que a IA diz que fez** — "2 passed" e `[X]` não significam que funciona.
+7. **Quando a IA erra de um jeito que pode se repetir, corrija as instruções** (`GEMINI.md`), não só o código.
+
+### SDD não é "a IA faz tudo"
+
+Repare que, em todos os passos, o trabalho humano foi: **decidir, revisar e verificar**.
+A IA escreveu tudo — mas cada decisão importante foi tomada por uma pessoa, e cada correção
+citou um documento ("o plano diz...", "o contrato diz...", "a constituição diz...").
+
+**Esse é o valor do SDD:** os documentos viram a **referência** para saber se a IA acertou.
+No vibe coding, você só tem a sua memória e o histórico do chat.
+
+> **Menos vibe, mais spec.**
+> *A spec é o produto; o código é só o detalhe de implementação.*
+
+---
+
+*Tutorial criado para a palestra "Spec-Driven Development com Gemini" — André Castro,
+DevFest São José dos Campos 2026.*
