@@ -10,6 +10,7 @@
 - [Passo 1 — A Constituição](#passo-1--a-constituição)
 - [Passo 2 — A Especificação](#passo-2--a-especificação)
 - [Passo 3 — Tirando as dúvidas (Clarify)](#passo-3--tirando-as-dúvidas-clarify)
+- [Passo 4 — O Plano técnico](#passo-4--o-plano-técnico)
 
 ---
 
@@ -534,3 +535,118 @@ qualquer pessoa sabe *por que* a API não tem login.
 > cobrança na chave. O projeto inteiro deve custar poucos dólares.
 
 ✅ **Fim do Passo 3.** A spec não tem mais dúvidas. Agora sim podemos falar de tecnologia.
+
+---
+
+## Passo 4 — O Plano técnico
+
+> **Comando:** `/speckit.plan`
+> **Objetivo:** decidir **como** construir: stack, estrutura de pastas, modelo de dados e API.
+> **Arquivos criados:** `plan.md`, `research.md`, `data-model.md`, `contracts/api-inscricoes.md`, `quickstart.md`
+> **PR:** Passo 4 — Plano
+
+### 4.1 Da spec para o plano
+
+Até aqui falamos só de **o quê** e **por quê**. Agora entra o **como**:
+
+| Spec (Passos 2 e 3) | Plano (Passo 4) |
+|---|---|
+| "Cadastrar uma inscrição" | `POST /api/inscricoes` → `201 Created` |
+| "E-mail não pode repetir" | Coluna `email` única, comparação em minúsculas, `409 Conflict` |
+| "Guardar os dados" | PostgreSQL 16 + SQLModel |
+| "Página web simples" | `app/static/index.html` servido pelo FastAPI |
+
+> 💡 É no prompt do plano que você diz **qual tecnologia quer**. Se você não disser, a IA
+> escolhe — e talvez não seja o que você queria.
+
+### 4.2 O prompt
+
+Repetimos a stack da constituição e acrescentamos detalhes: SQLModel para o banco,
+`/api/inscricoes` como rota, pytest com TestClient, exatamente 2 serviços no Docker Compose.
+Prompt completo: [`docs/prompts/04-plan.md`](prompts/04-plan.md).
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/04-plan.md)"
+```
+
+Levou cerca de **35 segundos**.
+
+### 4.3 Os artefatos do plano
+
+O `/speckit.plan` gera **vários arquivos**, cada um com um papel:
+
+| Arquivo | O que tem | Para que serve |
+|---|---|---|
+| [`plan.md`](../specs/001-devfest-registration/plan.md) | Contexto técnico, **Constitution Check**, estrutura de pastas | O "mapa" da implementação |
+| [`research.md`](../specs/001-devfest-registration/research.md) | Cada decisão técnica, o motivo e as **alternativas descartadas** | Lembrar *por que* escolhemos assim |
+| [`data-model.md`](../specs/001-devfest-registration/data-model.md) | A entidade `Inscricao`: campos, tipos, regras | Base para a tabela do banco |
+| [`contracts/api-inscricoes.md`](../specs/001-devfest-registration/contracts/api-inscricoes.md) | Cada endpoint: método, caminho, corpo, respostas | O "acordo" entre a página e a API |
+| [`quickstart.md`](../specs/001-devfest-registration/quickstart.md) | Como subir e testar | Validação no final |
+
+> 🌿 **Atenção ao Git:** o script do `/speckit.plan` (`setup-plan.sh`) **criou e trocou para
+> uma branch** com o nome da feature (`001-devfest-registration`). O Spec Kit gosta de uma
+> branch por funcionalidade. Neste repositório usamos uma branch por *passo*, então
+> movemos os commits de volta. No seu projeto, confira com `git branch` depois do comando.
+
+Também atualizou o `GEMINI.md` para apontar para o plano — assim, em qualquer conversa
+futura, o Gemini sabe qual é a stack.
+
+**O Constitution Check** é o "portão" do plano: o Gemini confere cada princípio:
+
+```markdown
+2. **Poucos serviços**: Sim, apenas `app` (FastAPI + Static) e `db` (Postgres). (PASS)
+```
+
+Se algum princípio fosse violado, ele teria que justificar na tabela *Complexity Tracking*.
+
+**O `research.md`** registra alternativas descartadas — repare que ele mesmo citou o Nginx:
+
+```markdown
+- **Alternatives considered**: Frontend em pasta separada com Nginx (rejeitado para manter
+  o limite de 2 containers).
+```
+
+### 4.4 Revisando o plano (a parte mais importante deste passo)
+
+Lendo os arquivos, encontramos pontos a melhorar:
+
+| O que estava | Problema | O que pedimos |
+|---|---|---|
+| "Jinja2 template **ou** arquivo estático" e pastas `static/` + `templates/` | Indecisão; Jinja2 é desnecessário | Só `StaticFiles` com `app/static/index.html` |
+| Script "wait-for-it" para esperar o banco | Mais um arquivo para explicar | `healthcheck` + `depends_on: service_healthy` (nativo do Compose) |
+| E-mail duplicado → `400 Bad Request`, e nada no `PUT` | Código HTTP impreciso e caso esquecido | `409 Conflict` no POST **e** no PUT; `422` para dados inválidos |
+| "Planed" e exemplos do modelo na tabela de complexidade | Restos do template | Corrigir |
+
+Pedimos tudo de uma vez ([`docs/prompts/04b-plan-revisao.md`](prompts/04b-plan-revisao.md)):
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/04b-plan-revisao.md)"
+```
+
+### 4.5 ⚠️ Cuidado: a IA pode "desfazer" decisões
+
+Ao revisar o `git diff` da revisão, notamos que o Gemini aplicou tudo o que pedimos, **mas
+também mudou coisas que não pedimos**:
+
+```diff
+-**Language/Version**: Python 3.12
++**Language/Version**: Python 3.11+
+-**Storage**: PostgreSQL 16
++**Storage**: PostgreSQL
+```
+
+Isso acontece porque, ao reescrever um arquivo, a IA às vezes "regenera" partes que não
+deveria. Pedimos uma correção pontual ([`docs/prompts/04c-plan-correcao.md`](prompts/04c-plan-correcao.md)):
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/04c-plan-correcao.md)"
+```
+
+> 🧠 **Lição:** depois de **qualquer** comando, rode `git diff` e leia. Fazer um commit por
+> etapa (como neste repositório) torna isso fácil: você sempre compara com a versão anterior.
+
+Repare no histórico deste PR: um commit com o plano **como o Gemini gerou**, e outro com o
+plano **depois da revisão humana**. Clique no segundo commit para ver exatamente o que mudou.
+
+✅ **Fim do Passo 4.** Sabemos o quê, por quê e **como**. Ainda nenhuma linha de código —
+mas agora a IA tem tudo de que precisa para não "inventar".
