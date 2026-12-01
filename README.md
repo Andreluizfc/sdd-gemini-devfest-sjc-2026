@@ -1,14 +1,45 @@
 # Spec-Driven Development com Gemini — DevFest SJC 2026
 
-Demo da palestra **"Spec-Driven Development com Gemini"** (André Castro, DevFest São José dos Campos 2026).
+> Demo da palestra **"Spec-Driven Development com Gemini"**, de André Castro, no **DevFest São José dos Campos 2026**.
 
-Um sistema de inscrição para o DevFest construído do zero seguindo o fluxo do
-[GitHub Spec Kit](https://github.com/github/spec-kit) com o [Gemini CLI](https://github.com/google-gemini/gemini-cli).
-Cada etapa do Spec Kit virou um commit, então o histórico do repositório é o passo a passo da palestra.
+Este repositório mostra, **passo a passo**, como construir um pequeno sistema de
+inscrição para o DevFest usando **Spec-Driven Development (SDD)**, com o
+[GitHub Spec Kit](https://github.com/github/spec-kit) e o
+[Gemini CLI](https://github.com/google-gemini/gemini-cli).
 
-## Passo 0 — Setup
+A ideia é simples: **em vez de pedir código direto para a IA ("vibe coding"),
+primeiro escrevemos o que queremos (a especificação), e só depois a IA implementa.**
 
-```bash
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
-specify init --here --integration gemini --script sh
-```
+## 📚 Como ler este repositório
+
+Cada etapa do Spec Kit virou um **Pull Request** separado. Leia na ordem:
+abra o PR, veja os arquivos que a etapa criou e leia a explicação na descrição.
+
+O tutorial completo, que cresce a cada PR, está em
+**[`docs/TUTORIAL.md`](docs/TUTORIAL.md)**.
+
+## 🗺️ Linha do tempo
+
+| Passo | Comando | O que acontece | PR |
+|---|---|---|---|
+| 0 | `specify init` | Prepara o projeto para usar o Spec Kit com o Gemini | Passo 0 |
+| 1 | `/speckit.constitution` | Define os princípios do projeto | _em breve_ |
+| 2 | `/speckit.specify` | Escreve os requisitos (o quê e por quê) | _em breve_ |
+| 3 | `/speckit.clarify` | Tira as dúvidas da especificação | _em breve_ |
+| 4 | `/speckit.plan` | Decide como construir (stack, dados, API) | _em breve_ |
+| 5 | `/speckit.tasks` | Quebra o plano em tarefas pequenas | _em breve_ |
+| 6 | `/speckit.analyze` | Confere se tudo está consistente | _em breve_ |
+| 7 | `/speckit.implement` | A IA escreve o código seguindo as tarefas | _em breve_ |
+| 8 | `docker compose up` | Rodamos e testamos o sistema | _em breve_ |
+
+## 🧰 O que você precisa ter instalado
+
+- [uv](https://docs.astral.sh/uv/) para instalar o Spec Kit
+- [Node.js 20+](https://nodejs.org/) para instalar o Gemini CLI
+- [Docker](https://www.docker.com/) (ou OrbStack, no Mac) para rodar o sistema
+- [Git](https://git-scm.com/)
+- Uma chave de API do Gemini, gerada no [Google AI Studio](https://aistudio.google.com/apikey)
+
+## Licença
+
+MIT
