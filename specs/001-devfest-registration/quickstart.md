@@ -26,4 +26,4 @@ Este guia explica como subir o projeto localmente usando Docker Compose.
 
 ## Estrutura do Banco de Dados
 
-O banco de dados PostgreSQL é configurado automaticamente. As tabelas são criadas pelo SQLModel ao iniciar a aplicação.
+O banco de dados PostgreSQL é configurado automaticamente via Docker Compose. O serviço da aplicação aguarda o banco estar pronto através de um `healthcheck` (`pg_isready`) antes de iniciar. As tabelas são criadas pelo SQLModel automaticamente no startup.

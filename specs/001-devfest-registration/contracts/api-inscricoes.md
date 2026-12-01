@@ -35,13 +35,20 @@
     "trilha": "Mobile"
   }
   ```
-- **Response**: `201 Created` ou `400 Bad Request` (ex: e-mail duplicado)
+- **Response**: 
+  - `201 Created`: Sucesso.
+  - `409 Conflict`: E-mail já cadastrado.
+  - `422 Unprocessable Entity`: Dados inválidos (ex: trilha inexistente, campos vazios).
 
 ### 4. Atualizar Inscrição
 - **Method**: `PUT`
 - **Path**: `/{id}`
 - **Body**: Mesma estrutura da criação.
-- **Response**: `200 OK` ou `404 Not Found`
+- **Response**:
+  - `200 OK`: Sucesso.
+  - `404 Not Found`: Inscrição não encontrada.
+  - `409 Conflict`: E-mail já cadastrado por outro participante.
+  - `422 Unprocessable Entity`: Dados inválidos.
 
 ### 5. Excluir Inscrição
 - **Method**: `DELETE`
