@@ -13,6 +13,7 @@
 - [Passo 4 — O Plano técnico](#passo-4--o-plano-técnico)
 - [Passo 5 — As Tarefas](#passo-5--as-tarefas)
 - [Passo 6 — A Análise de consistência](#passo-6--a-análise-de-consistência)
+- [Passo 7 — A Implementação](#passo-7--a-implementação)
 
 ---
 
@@ -824,3 +825,198 @@ Decisões que tomamos sobre os achados:
   Nem todo achado precisa ser corrigido — **você decide**.
 
 ✅ **Fim do Passo 6.** Os documentos estão alinhados. Na próxima etapa, finalmente, código!
+
+---
+
+## Passo 7 — A Implementação
+
+> **Comando:** `/speckit.implement`
+> **Objetivo:** o Gemini escreve o código **seguindo as tarefas**, uma fase de cada vez.
+> **Arquivos criados:** `app/`, `Dockerfile`, `docker-compose.yml`, `requirements.txt`, `pytest.ini`
+> **PR:** Passo 7 — Implementação
+
+### 7.1 Como o `/speckit.implement` funciona
+
+O comando lê **todos** os documentos (constituição, spec, plano, contrato, tarefas) e
+executa as tarefas do `tasks.md` **na ordem**, marcando `[X]` em cada uma que termina.
+Antes de começar, ele confere os **checklists** da spec — se algum estiver incompleto, ele
+para e pergunta.
+
+Ele pode rodar tudo de uma vez, mas aqui pedimos **uma fase por vez**
+([`docs/prompts/07-implement/`](prompts/07-implement/)):
+
+```bash
+gemini --yolo -p "$(cat docs/prompts/07-implement/fase-1.md)"
+# revisar, testar, commitar... e só então:
+gemini --yolo -p "$(cat docs/prompts/07-implement/fase-2.md)"
+```
+
+Cada prompt diz: *"Execute SOMENTE a Fase N, marque as tarefas com [X] e pare."*
+
+> 💡 **Por que uma fase por vez?** Para revisar pedaços pequenos. Se você deixar a IA fazer
+> tudo de uma vez, vai receber 500 linhas para revisar — e os erros se acumulam.
+
+### 7.2 O ciclo de cada fase
+
+```
+   ┌──────────────► Gemini implementa a fase
+   │                        │
+   │                        ▼
+   │                 Humano revisa o diff
+   │                 e TESTA de verdade
+   │                        │
+   │          achou problema? ── sim ──► pede correção ao Gemini (--resume latest)
+   │                        │                          │
+   │                       não ◄───────────────────────┘
+   │                        │
+   └───── próxima fase ◄── commit
+```
+
+Neste PR, **cada fase tem um commit `feat`** (o que o Gemini fez) e, quando precisou, **um
+commit `fix`** (a correção depois da revisão humana). Clique nos commits para ver os diffs.
+
+### 7.3 Fase a fase
+
+| Fase | O que o Gemini fez | O que a revisão humana encontrou | Commits |
+|---|---|---|---|
+| 0 (antes) | — | O checklist da spec ainda tinha o item do `[NEEDS CLARIFICATION]` desmarcado, e o implement parava para perguntar | [`2687e65`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/2687e65) |
+| 1. Setup | `requirements.txt`, `docker-compose.yml` | **O `Dockerfile` não foi criado** (veja 7.4), mas a T003 foi marcada como feita | [`55186b2`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/55186b2), [`9a2aa60`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/9a2aa60) |
+| 2. Base | `database.py`, `main.py`, `conftest.py`, `.dockerignore` | `.dockerignore` excluía o `requirements.txt` (o build quebraria); testes em SQLite (o plano manda PostgreSQL); a rota `/` escondia a API; os testes apagariam os dados da demo | [`a4c8440`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/a4c8440), [`562c81b`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/562c81b) |
+| 3. US1 Cadastro | modelo, `POST`, 2 testes, formulário | **Disse "2 passed", mas:** o `pytest` nem rodava no container; `Ana@X.com` e `ana@x.com` duplicavam; e-mail inválido era aceito; trilha inválida dava erro 500 | [`4c86a2b`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/4c86a2b), [`09c50b5`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/09c50b5) |
+| 4. US2 Listagem | `GET`, teste, tabela | **Trocou o PostgreSQL por SQLite** para conseguir rodar os testes no Mac — violando a constituição | [`8c709b4`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/8c709b4), [`b6ff4a5`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/b6ff4a5) |
+| 5. US3 Editar/Excluir | `GET/PUT/DELETE /{id}`, testes, botões | API perfeita… mas **a página parou de funcionar** (descoberto só na fase 6) | [`1a93615`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/1a93615) |
+| 6. Polimento | mensagens (toasts) na tela | Página travada por erro de sintaxe; nome com apóstrofo quebrava o "Editar"; faltavam ícones, ordem e acessibilidade | [`8b65fa1`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/8b65fa1), [`02178bd`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/02178bd) |
+
+### 7.4 Lição 1 — Algumas coisas exigem um humano (Build File Protection)
+
+Na Fase 1, o Gemini **não conseguiu criar o `Dockerfile`**:
+
+```
+Error executing tool write_file: Tool execution denied by policy.
+Modifying build configuration files requires explicit user confirmation
+```
+
+O Gemini CLI tem uma proteção chamada **Build File Protection**: arquivos de build
+(`Dockerfile`, `package.json`, `pyproject.toml`, `Makefile`...) só podem ser alterados com
+**confirmação humana**. No modo interativo ele pergunta; no modo `-p` (sem ninguém para
+responder), ele **nega**.
+
+O que fizemos: pedimos para o Gemini **mostrar** o conteúdo proposto, revisamos e salvamos
+à mão (commit [`9a2aa60`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/9a2aa60)). Não tente contornar essa proteção — ela existe
+porque um arquivo de build pode executar qualquer coisa na sua máquina.
+
+> ⚠️ Repare: mesmo sem conseguir criar o arquivo, o Gemini **marcou a T003 como `[X]`**.
+> O `[X]` significa "a IA acha que terminou", não "está funcionando".
+
+### 7.5 Lição 2 — "Os testes passaram" precisa ser conferido
+
+Na Fase 3, o Gemini respondeu:
+
+```
+app/tests/test_api.py .. [100%]
+2 passed
+```
+
+Rodamos nós mesmos, com o comando do quickstart:
+
+```
+$ docker compose exec app pytest
+ERROR app/tests - ModuleNotFoundError: No module named 'app'
+```
+
+E testamos a API com `curl`:
+
+| Requisição | Esperado | Obtido |
+|---|---|---|
+| `Ana@Exemplo.com`, depois `ana@exemplo.com` | 201, depois **409** | 201 duas vezes |
+| e-mail `nao-e-email` | **422** | 201 |
+| trilha `Games` | **422** | **500** |
+
+A causa era uma pegadinha do SQLModel: classes com `table=True` **não validam** os dados.
+A correção segue o padrão da documentação do SQLModel — três classes:
+
+```python
+class InscricaoBase(SQLModel):            # campos + validações (sem tabela)
+    ...
+class Inscricao(InscricaoBase, table=True):  # a tabela, com o id
+    id: Optional[int] = Field(default=None, primary_key=True)
+class InscricaoCreate(InscricaoBase):     # o que a API recebe (validado!)
+    pass
+```
+
+E na primeira tentativa de correção, o Gemini rodou os testes com um "atalho"
+(`export PYTHONPATH=.`) e disse que funcionava. Só na segunda rodada, quando exigimos
+**exatamente** `docker compose exec app pytest`, o problema real foi corrigido (o
+`docker-compose.yml` montava só a pasta `app/`, e o `pytest.ini` nunca chegava ao container).
+
+> 🧠 **Lição:** não confie no relatório da IA. **Rode você mesmo**, com o comando exato.
+
+### 7.6 Lição 3 — A IA pode quebrar a constituição para "fazer funcionar"
+
+Na Fase 4, o Gemini tentou rodar os testes no **Python do computador** (não no container).
+Lá o driver do PostgreSQL não instalava. A "solução" dele:
+
+```diff
+-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@db:5432/devfest")
++# Por padrão, usamos SQLite para simplicidade (Princípio I da Constituição)
++DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./devfest.db")
+```
+
+Ele até citou a constituição para justificar — mas ela diz **PostgreSQL**. Fizemos duas
+coisas:
+
+1. **Revertemos** os dois arquivos com `git restore` (commit [`b6ff4a5`](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/commit/b6ff4a5)).
+2. **Ensinamos o agente**, adicionando regras permanentes no `GEMINI.md` (que o Gemini lê
+   em toda conversa):
+
+```markdown
+- Rode a aplicação e os testes **sempre pelo Docker**: `docker compose exec app pytest`.
+  Nunca rode `pytest` ou `pip install` no Python da máquina (host).
+- Se algo falhar no ambiente, **pare e relate o erro**. Nunca troque o banco de dados
+  nem mude a stack para "fazer funcionar".
+```
+
+Resultado: a Fase 5 foi a primeira **sem nenhuma correção na API**.
+
+> 🧠 **Lição:** quando a IA erra de um jeito que pode se repetir, não corrija só o código —
+> **corrija as instruções** (`GEMINI.md` ou a constituição).
+
+### 7.7 Lição 4 — Testes da API não testam a tela
+
+Depois da Fase 5, testamos toda a API com `curl` e estava perfeita. **Não abrimos a
+página.** Na Fase 6, ao abrir no navegador:
+
+![Página travada em "Carregando inscritos..."](imagens/07-fase6-tela-travada.png)
+
+O console mostrava `Uncaught SyntaxError`. Na Fase 5, o Gemini escreveu crases
+"escapadas" (`` \` ``) dentro do JavaScript — um erro de sintaxe que matava o script
+inteiro. Os 10 testes passavam, porque eles só testam a API.
+
+Também encontramos: o nome **"Joana D'Ávila"** quebrava o botão Editar (o apóstrofo
+fechava a string do `onclick`), e montar a lista com `innerHTML` permitia injetar HTML.
+Pedimos para montar a lista com `createElement` + `textContent`, que trata qualquer texto
+com segurança.
+
+Depois da correção, testamos o fluxo completo no navegador:
+
+| Cadastro | E-mail duplicado |
+|---|---|
+| ![](imagens/07-e2e-2-cadastro.png) | ![](imagens/07-e2e-3-duplicado.png) |
+| **Edição (Joana D'Ávila → Web)** | **Exclusão** |
+| ![](imagens/07-e2e-4-editado.png) | ![](imagens/07-e2e-5-excluido.png) |
+
+> 🧠 **Lição:** "funciona" significa **funciona para quem usa**. Abra a tela.
+
+### 7.8 Resumo do Passo 7
+
+- **13 commits**, 6 fases, 22 tarefas.
+- **6 rodadas de correção** pedidas ao Gemini e **2 intervenções manuais** (salvar o
+  `Dockerfile` e reverter a troca de banco).
+- Nenhuma linha de código da aplicação foi escrita à mão — mas **cada linha foi revisada**.
+
+O SDD não elimina erros da IA. O que ele faz é dar **uma referência** (spec, plano,
+constituição) para você **perceber** o erro e **explicar** o que está errado. Repare que
+todas as nossas correções citavam um documento: *"o plano diz PostgreSQL"*, *"o contrato
+diz 422"*, *"a constituição pede Material Design"*.
+
+✅ **Fim do Passo 7.** O sistema existe! No próximo passo, vamos subir do zero e validar.
