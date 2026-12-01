@@ -9,6 +9,7 @@
 - [Passo 0 — Preparando o ambiente](#passo-0--preparando-o-ambiente)
 - [Passo 1 — A Constituição](#passo-1--a-constituição)
 - [Passo 2 — A Especificação](#passo-2--a-especificação)
+- [Passo 3 — Tirando as dúvidas (Clarify)](#passo-3--tirando-as-dúvidas-clarify)
 
 ---
 
@@ -435,3 +436,101 @@ Lendo a spec, encontramos três pontos de atenção:
 > exatamente para isso: `/speckit.clarify`.
 
 ✅ **Fim do Passo 2.** Sabemos **o que** construir e **por quê**. Ainda nenhuma linha de código.
+
+---
+
+## Passo 3 — Tirando as dúvidas (Clarify)
+
+> **Comando:** `/speckit.clarify` (opcional, mas muito recomendado)
+> **Objetivo:** encontrar e resolver ambiguidades da spec **antes** de planejar.
+> **Arquivo alterado:** `specs/001-devfest-registration/spec.md`
+> **PR:** Passo 3 — Clarify
+
+### 3.1 Para que serve?
+
+Toda spec tem buracos. O `/speckit.clarify` faz o Gemini agir como um **analista de
+requisitos chato (no bom sentido)**: ele lê a spec e a constituição, procura o que está
+vago ou contraditório e faz **até 5 perguntas**, uma de cada vez.
+
+Cada pergunta vem com:
+
+- **contexto** (qual requisito está em dúvida);
+- **opções** de resposta, em uma tabela;
+- **a recomendação dele**, com o motivo.
+
+Você pode responder com a **letra** (`A`), aceitar a recomendação (`recomendado`) ou
+escrever uma **resposta curta sua** (até 5 palavras).
+
+Depois de **cada** resposta, o Gemini atualiza a spec: registra a pergunta e a resposta
+numa seção `## Clarifications` e ajusta os requisitos afetados.
+
+> 💡 **Por que antes do plano?** Uma dúvida resolvida agora custa uma frase. A mesma dúvida
+> descoberta durante a implementação custa refazer código.
+
+### 3.2 Rodando o comando
+
+No modo interativo é o mais natural: abra `gemini`, digite `/speckit.clarify` e vá
+respondendo.
+
+No modo não interativo, o truque é o `--resume latest`, que **continua a última conversa**:
+
+```bash
+# 1ª chamada: o Gemini analisa a spec e faz a primeira pergunta
+gemini --yolo -p "$(cat docs/prompts/03-clarify.md)"
+
+# Para cada pergunta, responda continuando a mesma conversa
+gemini --yolo --resume latest -p "A"
+gemini --yolo --resume latest -p "recomendado"
+gemini --yolo --resume latest -p "Formato básico; unicidade ignorando maiúsculas"
+```
+
+A conversa inteira está em [`docs/respostas/03-clarify.md`](respostas/03-clarify.md).
+
+### 3.3 As 5 perguntas e as nossas respostas
+
+| # | Pergunta do Gemini | Recomendação dele | Nossa resposta |
+|---|---|---|---|
+| 1 | A API precisa de autenticação? (era o `[NEEDS CLARIFICATION]` do FR-009) | A — sem autenticação, como manda a constituição | `A` |
+| 2 | Onde guardar os dados? A spec dizia "memória ou arquivo", mas a constituição diz PostgreSQL | A — PostgreSQL via Docker | `A` |
+| 3 | As trilhas ficam fixas no código ou numa tabela do banco? | A — fixas no código (YAGNI) | `A` |
+| 4 | Quão rigorosa é a validação de e-mail? | A — formato básico (regex) | **Personalizada:** `Formato básico; unicidade ignorando maiúsculas` |
+| 5 | O que a página faz depois de salvar? | A — mensagem na tela e atualiza a lista sem recarregar | `recomendado` |
+
+Repare em três coisas:
+
+1. **O Gemini usou a constituição para resolver dúvidas.** Nas perguntas 1 e 2 ele mesmo
+   apontou o conflito entre a spec e a constituição e recomendou seguir a constituição.
+   É para isso que ela existe.
+2. **A pergunta 2 corrigiu a suposição errada** que encontramos na revisão do Passo 2.
+3. **Na pergunta 4, não aceitamos a recomendação.** Acrescentamos um detalhe que a IA não
+   tinha como adivinhar: `Joao@Exemplo.com` e `joao@exemplo.com` são **o mesmo e-mail**.
+   Sem isso, a mesma pessoa poderia se inscrever duas vezes, que é o problema da planilha.
+   **Você é quem conhece o negócio; a IA sugere.**
+
+### 3.4 O que mudou na spec
+
+```diff
++## Clarifications
++### Session 2026-12-01
++- Q: Autenticação da API (FR-009) → A: Sem autenticação (...)
++- Q: Estratégia de Persistência de Dados → A: PostgreSQL (...)
++...
+
+-- **FR-009**: [NEEDS CLARIFICATION: A API deve possuir algum mecanismo de autenticação...]
++- **FR-009**: O sistema NÃO DEVE implementar mecanismos de autenticação para a API ou
++  interface Web, mantendo o acesso público conforme a Constituição do Projeto.
+
+-- **SC-004**: O sistema impede 100% das tentativas de cadastro com e-mails duplicados.
++- **SC-005**: O sistema impede 100% das tentativas de cadastro com e-mails duplicados
++  (case-insensitive).
+```
+
+A seção `## Clarifications` fica como **histórico de decisões**: daqui a seis meses,
+qualquer pessoa sabe *por que* a API não tem login.
+
+> 💰 **Sobre a cota gratuita:** foi neste passo que a cota gratuita do Gemini acabou (20
+> requisições por dia no modelo flash). Cada comando do Spec Kit usa várias requisições,
+> porque o Gemini lê arquivos, roda scripts e escreve. Para terminar o tutorial, ativamos a
+> cobrança na chave. O projeto inteiro deve custar poucos dólares.
+
+✅ **Fim do Passo 3.** A spec não tem mais dúvidas. Agora sim podemos falar de tecnologia.
