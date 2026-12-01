@@ -1,0 +1,1 @@
+/speckit.tasks Escreva as tarefas em português do Brasil. Mantenha a lista enxuta (é uma demo para iniciantes): agrupe por história de usuário, inclua as tarefas de teste com pytest para cada operação do CRUD e indique quais tarefas podem rodar em paralelo.
