@@ -28,11 +28,11 @@
 
 ## Fase 3: História de Usuário 1 - Cadastro de Participante (Prioridade: P1) 🎯 MVP
 
-- [ ] T007 [US1] Teste pytest: Criar inscrição com sucesso (POST) em app/tests/test_api.py
-- [ ] T008 [US1] Teste pytest: Impedir e-mail duplicado (409 Conflict) em app/tests/test_api.py
-- [ ] T009 [US1] Definir modelo SQLModel (app/models.py) usando EmailStr, Enum para trilhas (Web, Mobile, Cloud, IA) e normalização de e-mail (lowercase)
-- [ ] T010 [US1] Implementar endpoint POST /api/inscricoes/ em app/main.py
-- [ ] T011 [US1] Criar formulário HTML/CSS básico para cadastro em app/static/index.html
+- [X] T007 [US1] Teste pytest: Criar inscrição com sucesso (POST) em app/tests/test_api.py
+- [X] T008 [US1] Teste pytest: Impedir e-mail duplicado (409 Conflict) em app/tests/test_api.py
+- [X] T009 [US1] Definir modelo SQLModel (app/models.py) usando EmailStr, Enum para trilhas (Web, Mobile, Cloud, IA) e normalização de e-mail (lowercase)
+- [X] T010 [US1] Implementar endpoint POST /api/inscricoes/ em app/main.py
+- [X] T011 [US1] Criar formulário HTML/CSS básico para cadastro em app/static/index.html
 
 ---
 

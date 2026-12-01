@@ -8,6 +8,10 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@db:5432
 # O engine é o componente que gerencia a conexão com o banco de dados
 engine = create_engine(DATABASE_URL, echo=True)
 
+# Importamos os modelos aqui para que o SQLModel.metadata.create_all(engine)
+# reconheça as tabelas que precisam ser criadas.
+from app.models import Inscricao 
+
 def init_db():
     """
     Cria as tabelas no banco de dados se elas ainda não existirem.

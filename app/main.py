@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.staticfiles import StaticFiles
-from app.database import init_db
+from sqlmodel import Session, select
+from app.database import init_db, get_session
+from app.models import Inscricao
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -16,6 +18,28 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+@app.post("/api/inscricoes/", response_model=Inscricao, status_code=status.HTTP_201_CREATED)
+def criar_inscricao(inscricao: Inscricao, session: Session = Depends(get_session)):
+    """
+    Cria uma nova inscrição no DevFest.
+    Verifica se o e-mail já está cadastrado para evitar duplicidade.
+    """
+    # Verifica duplicidade de e-mail
+    statement = select(Inscricao).where(Inscricao.email == inscricao.email)
+    existente = session.exec(statement).first()
+    
+    if existente:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Este e-mail já cadastrado para o evento."
+        )
+    
+    # Salva a nova inscrição
+    session.add(inscricao)
+    session.commit()
+    session.refresh(inscricao)
+    return inscricao
 
 # Rota raiz apenas para verificação rápida de saúde da API
 @app.get("/health")
