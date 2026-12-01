@@ -28,7 +28,7 @@ O tutorial completo, que cresce a cada PR, está em
 | 3 | `/speckit.clarify` | Tira as dúvidas da especificação | [#4](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/4) |
 | 4 | `/speckit.plan` | Decide como construir (stack, dados, API) | [#5](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/5) |
 | 5 | `/speckit.tasks` | Quebra o plano em tarefas pequenas | [#6](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/6) |
-| 6 | `/speckit.analyze` | Confere se tudo está consistente | _em breve_ |
+| 6 | `/speckit.analyze` | Confere se tudo está consistente | [#7](https://github.com/Andreluizfc/sdd-gemini-devfest-sjc-2026/pull/7) |
 | 7 | `/speckit.implement` | A IA escreve o código seguindo as tarefas | _em breve_ |
 | 8 | `docker compose up` | Rodamos e testamos o sistema | _em breve_ |
 
