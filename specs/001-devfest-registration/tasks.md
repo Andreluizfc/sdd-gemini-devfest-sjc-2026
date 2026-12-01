@@ -12,9 +12,9 @@
 
 ## Fase 1: Setup (Infraestrutura Compartilhada)
 
-- [ ] T001 Criar estrutura de pastas do projeto (app/, app/static/, app/tests/)
-- [ ] T002 [P] Definir dependências (FastAPI, SQLModel, psycopg2, email-validator) em requirements.txt
-- [ ] T003 [P] Configurar Dockerfile e docker-compose.yml para os serviços app e db
+- [X] T001 Criar estrutura de pastas do projeto (app/, app/static/, app/tests/)
+- [X] T002 [P] Definir dependências (FastAPI, SQLModel, psycopg2, email-validator) em requirements.txt
+- [X] T003 [P] Configurar Dockerfile e docker-compose.yml para os serviços app e db
 
 ---
 
