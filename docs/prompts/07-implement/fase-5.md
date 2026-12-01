@@ -1,0 +1,1 @@
+/speckit.implement Execute SOMENTE a Fase 5 de specs/001-devfest-registration/tasks.md e pare ao terminar (não comece a fase seguinte). Marque as tarefas concluídas com [X] no tasks.md. Siga a constituição: código simples, didático, com comentários curtos em português explicando o porquê. Não faça commits no git.

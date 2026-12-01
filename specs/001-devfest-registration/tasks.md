@@ -12,53 +12,53 @@
 
 ## Fase 1: Setup (Infraestrutura Compartilhada)
 
-- [ ] T001 Criar estrutura de pastas do projeto (app/, app/static/, app/tests/)
-- [ ] T002 [P] Definir dependências (FastAPI, SQLModel, psycopg2, email-validator) em requirements.txt
-- [ ] T003 [P] Configurar Dockerfile e docker-compose.yml para os serviços app e db
+- [X] T001 Criar estrutura de pastas do projeto (app/, app/static/, app/tests/)
+- [X] T002 [P] Definir dependências (FastAPI, SQLModel, psycopg2, email-validator) em requirements.txt
+- [X] T003 [P] Configurar Dockerfile e docker-compose.yml para os serviços app e db
 
 ---
 
 ## Fase 2: Base da Aplicação (Pré-requisitos Bloqueantes)
 
-- [ ] T004 Configurar conexão com o banco de dados PostgreSQL em app/database.py
-- [ ] T005 [P] Inicializar aplicação FastAPI e montar diretório de arquivos estáticos em app/main.py
-- [ ] T006 [P] Configurar fixtures do pytest e TestClient em app/tests/conftest.py
+- [X] T004 Configurar conexão com o banco de dados PostgreSQL em app/database.py
+- [X] T005 [P] Inicializar aplicação FastAPI e montar diretório de arquivos estáticos em app/main.py
+- [X] T006 [P] Configurar fixtures do pytest e TestClient em app/tests/conftest.py
 
 ---
 
 ## Fase 3: História de Usuário 1 - Cadastro de Participante (Prioridade: P1) 🎯 MVP
 
-- [ ] T007 [US1] Teste pytest: Criar inscrição com sucesso (POST) em app/tests/test_api.py
-- [ ] T008 [US1] Teste pytest: Impedir e-mail duplicado (409 Conflict) em app/tests/test_api.py
-- [ ] T009 [US1] Definir modelo SQLModel (app/models.py) usando EmailStr, Enum para trilhas (Web, Mobile, Cloud, IA) e normalização de e-mail (lowercase)
-- [ ] T010 [US1] Implementar endpoint POST /api/inscricoes/ em app/main.py
-- [ ] T011 [US1] Criar formulário HTML/CSS básico para cadastro em app/static/index.html
+- [X] T007 [US1] Teste pytest: Criar inscrição com sucesso (POST) em app/tests/test_api.py
+- [X] T008 [US1] Teste pytest: Impedir e-mail duplicado (409 Conflict) em app/tests/test_api.py
+- [X] T009 [US1] Definir modelo SQLModel (app/models.py) usando EmailStr, Enum para trilhas (Web, Mobile, Cloud, IA) e normalização de e-mail (lowercase)
+- [X] T010 [US1] Implementar endpoint POST /api/inscricoes/ em app/main.py
+- [X] T011 [US1] Criar formulário HTML/CSS básico para cadastro em app/static/index.html
 
 ---
 
 ## Fase 4: História de Usuário 2 - Visualização de Inscritos (Prioridade: P1)
 
-- [ ] T012 [US2] Teste pytest: Listar todas as inscrições (GET) em app/tests/test_api.py
-- [ ] T013 [US2] Implementar endpoint GET /api/inscricoes/ em app/main.py
-- [ ] T014 [US2] Implementar listagem dinâmica usando Fetch API em app/static/index.html
+- [X] T012 [US2] Teste pytest: Listar todas as inscrições (GET) em app/tests/test_api.py
+- [X] T013 [US2] Implementar endpoint GET /api/inscricoes/ em app/main.py
+- [X] T014 [US2] Implementar listagem dinâmica usando Fetch API em app/static/index.html
 
 ---
 
 ## Fase 5: História de Usuário 3 - Gestão de Inscrição (Prioridade: P2)
 
-- [ ] T015 [US3] Teste pytest: Buscar inscrição por ID (GET) em app/tests/test_api.py
-- [ ] T016 [US3] Teste pytest: Atualizar inscrição (PUT) em app/tests/test_api.py
-- [ ] T017 [US3] Teste pytest: Excluir inscrição (DELETE) em app/tests/test_api.py
-- [ ] T018 [US3] Implementar endpoints GET /{id}, PUT /{id} e DELETE /{id} em app/main.py
-- [ ] T019 [US3] Adicionar botões e lógica de edição/exclusão na interface em app/static/index.html
+- [X] T015 [US3] Teste pytest: Buscar inscrição por ID (GET) em app/tests/test_api.py
+- [X] T016 [US3] Teste pytest: Atualizar inscrição (PUT) em app/tests/test_api.py
+- [X] T017 [US3] Teste pytest: Excluir inscrição (DELETE) em app/tests/test_api.py
+- [X] T018 [US3] Implementar endpoints GET /{id}, PUT /{id} e DELETE /{id} em app/main.py
+- [X] T019 [US3] Adicionar botões e lógica de edição/exclusão na interface em app/static/index.html
 
 ---
 
 ## Fase 6: Polimento e Critérios de Sucesso
 
-- [ ] T020 [P] Implementar feedback visual (toasts/alertas) para ações de sucesso/erro em app/static/index.html
-- [ ] T021 [P] [US4] Validar documentação automática e endpoints no Swagger UI (/docs)
-- [ ] T022 Executar validação manual final (quickstart.md): cronometrar cadastro (< 30s) e revisar nomes/comentários (Princípio V)
+- [X] T020 [P] Implementar feedback visual (toasts/alertas) para ações de sucesso/erro em app/static/index.html
+- [X] T021 [P] [US4] Validar documentação automática e endpoints no Swagger UI (/docs)
+- [X] T022 Executar validação manual final (quickstart.md): cronometrar cadastro (< 30s) e revisar nomes/comentários (Princípio V)
 
 ---
 

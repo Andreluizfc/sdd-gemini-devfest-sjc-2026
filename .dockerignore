@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.git/
+.gitignore
+Dockerfile
+docker-compose.yml
+.specify/
+specs/
+docs/
+README.md
+LICENSE
+GEMINI.md
