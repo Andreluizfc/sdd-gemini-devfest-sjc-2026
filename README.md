@@ -17,6 +17,8 @@ abra o PR, veja os arquivos que a etapa criou e leia a explicação na descriç�
 
 O tutorial completo está em **[`docs/TUTORIAL.md`](docs/TUTORIAL.md)** (também em [PDF](docs/TUTORIAL.pdf)).
 
+Os slides da palestra estão em **[`docs/slides/`](docs/slides/spec-driven-development-com-gemini.pptx)** (PowerPoint, com as notas do apresentador).
+
 ## 🗺️ Linha do tempo
 
 | Passo | Comando | O que acontece | PR |
